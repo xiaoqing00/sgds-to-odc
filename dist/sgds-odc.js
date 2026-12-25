@@ -392,6 +392,44 @@
     else s.el.invalid = !!message;
   }
 
+  // ---- mouse presses ------------------------------------------------------
+  // The browser only sends a click when the button goes down and up on the same
+  // element. If the page moves in between, the click is lost. So messages that
+  // appear on leaving a field wait until the button is up, and an option that
+  // moved away under a still pointer is picked anyway.
+  var press = null; // { x, y, option, waiting }
+  var OPTIONS = "sgds-select-option,sgds-combo-box-option";
+  var STILL_PX = 5;
+
+  function afterPress(fn) { if (press) press.waiting.push(fn); else fn(); }
+
+  function release(e) {
+    var p = press;
+    if (!p) return;
+    press = null;
+    var still = e && e.type === "mouseup" && Math.abs(e.clientX - p.x) <= STILL_PX && Math.abs(e.clientY - p.y) <= STILL_PX;
+    var clicked = false;
+    var seen = function (c) { if (c.composedPath().indexOf(p.option) >= 0) clicked = true; };
+    if (p.option) document.addEventListener("click", seen, true);
+    setTimeout(function () { // the click follows mouseup before any timer runs
+      document.removeEventListener("click", seen, true);
+      if (still && p.option && !clicked && p.option.isConnected && !p.option.disabled) p.option.click();
+      p.waiting.forEach(function (fn) { fn(); });
+    }, 0);
+  }
+
+  document.addEventListener("mousedown", function (e) {
+    release();
+    if (e.button !== 0) return;
+    var option = e.composedPath().find(function (n) { return n.matches && n.matches(OPTIONS); });
+    var ours = option && Array.from(fields.values()).some(function (s) { return e.composedPath().indexOf(s.el) >= 0; });
+    press = { x: e.clientX, y: e.clientY, option: ours ? option : null, waiting: [] };
+  }, true);
+  ["mouseup", "dragend"].forEach(function (n) { document.addEventListener(n, release, true); });
+  // The button was let go outside the window.
+  document.addEventListener("mousemove", function (e) { if (press && !(e.buttons & 1)) release(); }, true);
+  global.addEventListener("blur", function () { release(); });
+
   // ---- events -------------------------------------------------------------
   function emitFiles(s) {
     if (typeof s.on.onFiles !== "function") return;
@@ -420,7 +458,7 @@
     // Selects and date pickers also fire when the value is set from ODC;
     // only a value the user changed goes back out.
     if (!s.type.file && same(s, v, s.value)) {
-      if (e.type === "sgds-change" && s.touched) showError(s, check(s));
+      if (e.type === "sgds-change" && s.touched) afterPress(function () { if (s.live) showError(s, check(s)); });
       return;
     }
     s.value = v;
@@ -436,10 +474,12 @@
     // Wait a tick: focus may only be moving inside the control, or the
     // browser window lost focus because a file dialog opened.
     setTimeout(function () {
-      if (!s.live || s.host.contains(document.activeElement)) return;
-      if (s.type.date || s.touched || truthy(s.config.IsRequired)) showError(s, s.error || check(s));
-      s.touched = true;
-      if (typeof s.on.onBlur === "function") s.on.onBlur();
+      afterPress(function () {
+        if (!s.live || s.host.contains(document.activeElement)) return;
+        if (s.type.date || s.touched || truthy(s.config.IsRequired)) showError(s, s.error || check(s));
+        s.touched = true;
+        if (typeof s.on.onBlur === "function") s.on.onBlur();
+      });
     }, 0);
   }
 
