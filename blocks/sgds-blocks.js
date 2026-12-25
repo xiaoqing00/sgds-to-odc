@@ -97,6 +97,14 @@
   var STATUS_ICON = { info: "info-circle-fill", success: "check-circle-fill", danger: "exclamation-circle-fill", warning: "exclamation-triangle-fill", neutral: "info-circle-fill" };
   var CARD_TAG = { basic: "sgds-card", image: "sgds-image-card", icon: "sgds-icon-card", thumbnail: "sgds-thumbnail-card" };
 
+  // A button in a table cell, unless it is a link.
+  function cellButton(e) { return e.target.closest("sgds-button[data-column]"); }
+  var CELL_ACTION = {
+    on: "click", inner: true, desc: "A button in a row was clicked: RowKey;Key of the column",
+    when: function (e) { var b = cellButton(e); return !!b && !b.href; },
+    value: function (e) { var b = cellButton(e); return b.closest("[data-id]").dataset.id + ";" + b.dataset.column; }
+  };
+
   // ---- the components -------------------------------------------------------
   // tag:       element name, or a function of the config
   // params:    block input parameters (see above)
@@ -198,13 +206,16 @@
     },
     table: {
       block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
-      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
+      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), T("RowKey", "Id", "Attribute that identifies a row, for example Id or Grant.Id. Needed for buttons"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
       children: function (c) {
-        var cols = parse(c.Columns);
+        var cols = parse(c.Columns), key = c.RowKey || "Id";
         return [el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-head", {}, [text(pick(k, "Label"))]); }))].concat(parse(c.RowsJSON).map(function (r) {
-          return el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-cell", {}, [cell(k, r)]); }));
+          var row = el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-cell", {}, [cell(k, r, cols)]); }));
+          row.dataset.id = path(r, key);
+          return row;
         }));
-      }
+      },
+      events: { CellAction: CELL_ACTION }
     },
     datatable: {
       block: "SGDS_DataTable", tag: "sgds-data-table", summary: "Table with sorting, pages, row selection and row actions.",
@@ -227,7 +238,7 @@
         });
         if (actions.length) head.push(el("sgds-data-table-head", {}, ["Actions"]));
         var rows = parse(c.RowsJSON).map(function (r) {
-          var cells = cols.map(function (k) { return el("sgds-data-table-cell", {}, [cell(k, r)]); });
+          var cells = cols.map(function (k) { return el("sgds-data-table-cell", {}, [cell(k, r, cols)]); });
           if (actions.length) cells.push(el("sgds-data-table-cell", {}, [el("sgds-overflow-menu", { size: "sm" }, menu(actions))]));
           var row = el("sgds-data-table-row", {}, cells);
           row.dataset.id = path(r, key);
@@ -242,6 +253,7 @@
           on: "sgds-row-select", desc: "RowKey values of the ticked rows, separated by ;",
           value: function (e, n) { return Array.from(n.querySelectorAll("sgds-data-table-row")).filter(function (r) { return r.checked && r.dataset.id !== undefined; }).map(function (r) { return r.dataset.id; }).join(";"); }
         },
+        CellAction: CELL_ACTION,
         RowAction: { on: "sgds-select", inner: true, value: function (e) { return e.target.closest("sgds-data-table-row").dataset.id + ";" + e.detail.item.dataset.id; }, desc: "RowKey;action value" }
       }
     },
@@ -311,10 +323,13 @@
     },
     sidebar: {
       block: "SGDS_Sidebar", tag: "sgds-sidebar", summary: "Main side menu for internal tools and dashboards; can shrink to icons.",
-      params: [L("Items", "SGDS_Item", "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading"), T("ActiveItem", "", "Value of this page", "active"), T("Title", "", "Text at the top of the menu"), B("IsCollapsed", false, "Show icons only", "collapsed")],
+      params: [L("Items", "SGDS_Item", "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading. Description = badge text, for example 3; Tone = badge variant"), T("ActiveItem", "", "Value of this page", "active"), T("Title", "", "Text at the top of the menu"), B("IsCollapsed", false, "Show icons only", "collapsed"), T("AriaLabel", "Sidebar navigation", "Name of the menu for screen readers", "ariaLabel")],
       children: function (c) {
         var item = function (it) {
-          return el("sgds-sidebar-item", { title: pick(it, "Label"), name: idOf(it) }, [icon(pick(it, "Icon"), "icon", "md"), pick(it, "Url") && el("a", { href: url(pick(it, "Url")) })]);
+          var badge = text(pick(it, "Description"));
+          return el("sgds-sidebar-item", { title: pick(it, "Label"), name: idOf(it) }, [icon(pick(it, "Icon"), "icon", "md"),
+            badge && el("sgds-badge", { slot: "indicator", outlined: true, variant: pick(it, "Tone") || "white" }, [badge]),
+            pick(it, "Url") && el("a", { href: url(pick(it, "Url")), "aria-label": badge ? pick(it, "Label") + ", " + badge : "" })]);
         };
         return [c.Title && el("div", { slot: "upper" }, [c.Title])].concat(grouped(parse(c.Items)).map(function (g) {
           return g.name ? el("sgds-sidebar-section", { title: g.name, name: "section-" + g.name }, g.items.map(item)) : item(g.items[0]);
@@ -433,11 +448,24 @@
     }
   };
 
-  // Column Type: text (default), badge or link.
-  function cell(col, row) {
+  // Column Type: text (default), badge, link or button.
+  function cell(col, row, cols) {
     var v = path(row, text(pick(col, "Key")));
     var type = text(pick(col, "Type")).toLowerCase();
-    if (type === "badge" && v) return el("sgds-badge", { outlined: true, variant: path(row, text(pick(col, "ToneKey"))) || "neutral" }, [v]);
+    if (type === "badge" && v) {
+      var badges = v.split(";").map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+        return el("sgds-badge", { outlined: !truthy(pick(col, "IsSolid")), variant: path(row, text(pick(col, "ToneKey"))) || "neutral" }, [x]);
+      });
+      return badges.length === 1 ? badges[0] : el("div", { class: "sgds:flex sgds:flex-wrap sgds:gap-component-xs" }, badges);
+    }
+    if (type === "button") {
+      if (!v) return null; // no button in this row
+      // The name says which row it is for: "Review, AI risk assessment, Case triage assistant"
+      var about = cols.filter(function (k) { return text(pick(k, "Type")).toLowerCase() !== "button"; }).slice(0, 2).map(function (k) { return path(row, text(pick(k, "Key"))); });
+      var b = el("sgds-button", { size: "sm", variant: path(row, text(pick(col, "ToneKey"))) || "outline", href: url(path(row, text(pick(col, "UrlKey")))), arialabel: [v].concat(about).filter(Boolean).join(", ") }, [icon(pick(col, "Icon"), "leftIcon"), v]);
+      b.dataset.column = text(pick(col, "Key"));
+      return b;
+    }
     if (type === "link") return el("a", { href: url(path(row, text(pick(col, "UrlKey")))) || "#" }, [v]);
     return v;
   }
