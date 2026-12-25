@@ -9,7 +9,7 @@
  * ODC Placeholders.
  *
  * Requires sgds-web-components.umd.min.js to be loaded first.
- * Exposes: window.SGDSLayout.{renderHeader, renderFooter, wireSkipLink, setNightMode}
+ * Exposes: window.SGDSLayout.{url, renderHeader, renderFooter, renderSkipLink, wireSkipLink, setNightMode}
  */
 (function (global) {
   "use strict";
@@ -197,6 +197,13 @@
     });
   }
 
+  // Creates the skip link too, for blocks built only from Containers.
+  function renderSkipLink(hostId, mainId) {
+    var a = el("a", { id: hostId + "-link", class: "sgds-layout__skip", href: "#", text: "Skip to main content" });
+    host(hostId).appendChild(a);
+    wireSkipLink(a.id, mainId);
+  }
+
   function setNightMode(on) {
     document.documentElement.classList.toggle("sgds-night-theme", !!on);
     try { localStorage.setItem("sgds-night", on ? "1" : "0"); } catch (e) {}
@@ -204,5 +211,5 @@
   // restore preference as early as possible
   try { if (localStorage.getItem("sgds-night") === "1") document.documentElement.classList.add("sgds-night-theme"); } catch (e) {}
 
-  global.SGDSLayout = { renderHeader: renderHeader, renderFooter: renderFooter, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
+  global.SGDSLayout = { url: url, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
 })(window);

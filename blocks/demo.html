@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SGDS blocks demo</title>
+<link rel="stylesheet" href="../dist/sgds-odc.css"><link rel="stylesheet" href="../layout/sgds-layout.css">
+<script src="../dist/sgds-web-components.umd.min.js"></script><script src="../dist/sgds-odc.js"></script>
+<style>section{padding:var(--sgds-spacer-6) 0;border-bottom:1px solid var(--sgds-border-color-muted)}section>h2{font-size:var(--sgds-font-size-body-sm);margin:0 0 var(--sgds-spacer-4);color:var(--sgds-color-subtle)}</style>
+</head><body>
+<main class="sgds-container sgds-layout__main">
+  <h1 class="sgds:text-heading-lg sgds:font-bold">SGDS blocks for ODC</h1>
+  <p>Last event: <output id="Event" aria-live="polite">none</output></p>
+  <div id="Blocks"></div>
+</main>
+<script>
+  var J = JSON.stringify;
+  var pages = J([{Label:"Overview",Url:"#overview"},{Label:"Apply",Url:"#apply",Group:"Grants",Value:"apply",Icon:"file-text"},{Label:"Status",Url:"#status",Group:"Grants",Value:"status",Icon:"bell"}]);
+  var menu = J([{Label:"Edit",Value:"edit"},{Label:"Delete",Value:"delete"},{Label:"Archive",Value:"archive",IsDisabled:true}]);
+  var people = J(Array.from({length:12},function(_,i){return {Grant:{Id:i+1,Name:"Grant "+(i+1),Amount:(12-i)*100},Status:i%3?"Approved":"Pending",Tone:i%3?"success":"warning"};}));
+  var cols = J([{Key:"Grant.Name",Label:"Name",IsSortable:true},{Key:"Grant.Amount",Label:"Amount",IsSortable:true,Align:"right"},{Key:"Status",Label:"Status",Type:"badge",ToneKey:"Tone"}]);
+  var body = "<p>Any ODC content.</p>";
+  var picture = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#8a9"/></svg>');
+  // component: [config, {placeholder slot: html}]
+  var SAMPLES = {
+    button: [{Label:"Save",IconLeft:"check-circle-fill"}], iconbutton: [{Icon:"pencil",AriaLabel:"Edit"}], link: [{Label:"Read more",Url:"Details"}],
+    dropdown: [{Label:"Actions",Items:menu}], overflowmenu: [{Items:menu}],
+    icon: [{Icon:"house"}], badge: [{Label:"Approved",Variant:"success"}], statusdot: [{Tone:"success"}], avatar: [{Name:"Tan Ah Kow",Initials:"TA",Tone:"blue"}],
+    avatargroup: [{Items:J([{Label:"Tan",Value:"TA",Tone:"blue"},{Label:"Lim",Value:"LI",Tone:"green"}])}], divider: [{}],
+    descriptionlist: [{Title:"Application",Items:J([{Label:"Name",Description:"Tan Ah Kow"},{Label:"Agency",Description:"LTA",Url:"https://www.lta.gov.sg"}])}],
+    iconlist: [{Items:J([{Label:"Free to use"},{Label:"No login needed"}])}], table: [{Columns:cols,RowsJSON:J(JSON.parse(people).slice(0,3)),HasBorder:true}],
+    datatable: [{Columns:cols,RowsJSON:people,RowKey:"Grant.Id",RowActions:menu,IsSelectable:true,PageSize:5}],
+    alert: [{Title:"Saved",Message:"Your changes were saved.",Variant:"success",IsDismissible:true}], systembanner: [{Items:J([{Description:"Maintenance on 1 Jan 2027, 1 am to 3 am.",Label:"Details",Url:"#"}])}],
+    spinner: [{}], progressbar: [{Value:60,Label:"60%",AriaLabel:"Profile"}], skeleton: [{Rows:2}],
+    breadcrumb: [{Items:J([{Label:"Home",Url:"./"},{Label:"Grants",Url:"Grants"},{Label:"Apply",Url:"Apply"}])}], pagination: [{TotalCount:95,CurrentPage:2}],
+    stepper: [{Items:J([{Label:"Details"},{Label:"Documents"},{Label:"Review"}]),ActiveStep:1,IsClickable:true}], sidenav: [{Items:pages,ActiveItem:"apply"}],
+    sidebar: [{Items:pages,ActiveItem:"apply",Title:"GrantPortal"}], subnav: [{Title:"Grants",Items:pages,ActiveItem:"status"}], tableofcontents: [{Items:pages}],
+    card: [{Title:"Community grant",Subtitle:"Open",Description:"Up to $5,000.",ImageUrl:picture,Type:"image",LinkLabel:"Apply",Url:"Apply"},{lower:body,footer:""}],
+    modal: [{Title:"Submit application?",Description:"You cannot edit it after this."},{"":body+"<button id='InModal'>ODC button</button>",footer:"<button id='CloseModal'>Cancel</button>"}],
+    drawer: [{Title:"Filters"},{"":body,footer:""}], accordion: [{Items:J([{Label:"Who can apply?",Description:"Anyone aged 18 or above."},{Label:"How long does it take?",Description:"5 working days."}])}],
+    accordionitem: [{Title:"More details"},{content:body}], tabs: [{Items:J([{Label:"Details",Value:"details"},{Label:"History",Value:"history"}])},{"":"<p id='TabText'>Shown: details</p>"}],
+    tooltip: [{Text:"As shown in NRIC"},{"":"<button>Hover or focus me</button>"}]
+  };
+  var log = [];
+  function draw(name, extra) {
+    var on = {};
+    Object.keys(SGDSBlocks.spec[name].events || {}).forEach(function (e) {
+      on[e] = function (v) {
+        log.push([name, e, v]); document.getElementById("Event").textContent = name + " " + e + " " + v;
+        if ((name === "modal" || name === "drawer") && e === "Close") draw(name, {IsOpen:false}); // what the ODC event handler does
+        if (name === "tabs") document.getElementById("TabText").textContent = "Shown: " + v;
+      };
+    });
+    SAMPLES[name][0] = Object.assign({}, SAMPLES[name][0], extra);
+    return SGDSBlocks.render("b-" + name, name, SAMPLES[name][0], on);
+  }
+  Object.keys(SAMPLES).forEach(function (name) {
+    var s = document.createElement("section");
+    s.innerHTML = "<h2>" + SGDSBlocks.spec[name].block + "</h2>";
+    var host = document.createElement("div"); host.id = "b-" + name;
+    var slots = SAMPLES[name][1] || {};
+    // ODC wraps each Placeholder in its own <div>
+    Object.keys(slots).forEach(function (k) { var d = document.createElement("div"); if (k) d.setAttribute("slot", k); d.innerHTML = "<div>" + slots[k] + "</div>"; host.append(d); });
+    s.append(host); document.getElementById("Blocks").append(s);
+    draw(name);
+  });
+  ["modal","drawer"].forEach(function (n) { var b = document.createElement("button"); b.textContent = "Open"; b.id = "open-" + n; b.onclick = function () { draw(n, {IsOpen:true}); }; document.getElementById("b-" + n).before(b); });
+  var t = document.createElement("button"); t.textContent = "Show toast"; t.id = "Toast"; t.onclick = function () { SGDSBlocks.toast({Title:"Saved",Message:"Application saved.",Variant:"success"}); }; document.getElementById("Blocks").before(t);
+</script>
+</body></html>

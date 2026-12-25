@@ -1,5 +1,7 @@
 # SGDS_Layout：ODC 布局区块搭建指南
 
+> **更新（SGDS 3.34.0）**：`sgds-layout.css` 已并入 `dist/sgds-odc.css`，`sgds-layout.js` 已并入 `dist/sgds-odc.js`，不需要再单独导入。新建 Library 时，请以 `blocks/CATALOGUE.md` 里的 `SGDS_Layout` 为准。
+
 做好以后，每个新项目都自带新加坡政府网站的标准页头和页脚：
 
 ```

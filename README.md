@@ -2,36 +2,41 @@
 
 This project builds a version of the [Singapore Government Design System](https://github.com/GovTechSG/sgds-web-component) (`@govtechsg/sgds-web-component`) that you can paste or import into an **ODC Library**. The output is plain CSS with no `@import` and no build step needed in ODC.
 
+## What you get
+
+- **36 blocks** covering the SGDS component set: page layout, one form field block with 18 input types, buttons, menus, cards, tables, dialogs, navigation and messages.
+- **4 client actions:** validate a form, reset a form, show a toast, switch night mode.
+- **A theme** with the SGDS tokens, grid and `sgds:` utility classes.
+
+[`blocks/CATALOGUE.md`](blocks/CATALOGUE.md) lists every block with its parameters, events, widget tree and the JavaScript to paste. `dist/block-specs.json` holds the same for tools such as Mentor. The blocks use only Containers and Placeholders, never a custom HTML tag.
+
 ## What's in `dist/`
 
 | File | Size | Use |
 |---|---|---|
-| **`sgds-odc.css`** | ~340 KB | **All-in-one bundle (recommended).** It contains the tokens, grid, utilities and FOUC fix listed below. |
-| `sgds-tokens.css` | 51 KB | Design tokens (`--sgds-*`) for day and night themes, plus the Inter font |
-| `sgds-grid.css` | 8 KB | `.sgds-container`, `.sgds-grid` and `.sgds-col-*` |
-| `sgds-utilities.css` | 280 KB | Utility classes with the `sgds:` prefix, plus `hover:`/`focus-visible:` colour variants and responsive layout keywords |
-| `sgds-utilities-responsive.css` | 330 KB | *Optional add-on* that adds responsive spacing and sizing, e.g. `sgds:md:p-lg` |
-| `sgds-fouc.css` | 3 KB | Hides `<sgds-*>` elements until their JavaScript has loaded |
-| `sgds-reboot.css` | 9 KB | *Optional.* SGDS base element styles. These can restyle OutSystems UI, so test before adding. |
-| `variants/*.css` | <2 KB | Density (`compact`, `spacious`) and brand colours (`brand-blue` …) |
-| `sgds-web-components.umd.min.js` | 796 KB | **Only needed if you want the `<sgds-*>` web components.** The CSS works without it. |
-| `utility-class-list.txt` | — | Every utility class in the build |
+| **`sgds-odc.css`** | ~346 KB | **The theme.** Tokens, grid, utilities, FOUC fix and page layout in one file |
+| **`sgds-web-components.umd.min.js`** | ~815 KB | **Script 1.** SGDS's own components |
+| **`sgds-odc.js`** | ~68 KB | **Script 2.** The code behind the blocks |
+| **`block-specs.json`** | ~90 KB | Block definitions for tools |
+| `sgds-tokens.css`, `sgds-grid.css`, `sgds-utilities.css`, `sgds-fouc.css` | | The parts of `sgds-odc.css`, if you want only some |
+| `sgds-utilities-responsive.css` | ~330 KB | *Optional* responsive spacing and sizing, e.g. `sgds:md:p-lg` |
+| `sgds-reboot.css` | ~10 KB | *Optional* base element styles. They can restyle OutSystems UI, so test first |
+| `variants/*.css` | <2 KB | Density and brand colours |
+| `utility-class-list.txt` | | Every utility class in the build |
 
 ## Set it up in ODC
 
 ### 1. Create the Library
-1. In **ODC Studio**, create a new **Library**, e.g. `SGDS`.
-2. Go to **Interface → UI Flows → Themes** and add a theme called `SGDS`. Keep **OutSystemsUI** as its base theme.
-3. Open the theme's **Style Sheet** and paste the contents of `dist/sgds-odc.css`.
-   - Optional: paste `dist/sgds-utilities-responsive.css` below it.
-   - Optional: paste one file from `variants/` at the end.
-4. *(Only if you'll use the web components.)* Go to **Interface → Scripts**, choose **Import Script**, select `dist/sgds-web-components.umd.min.js` and set it to **Public**.
+1. In **ODC Studio**, create a **Library**.
+2. Add a theme called `SGDS` with **OutSystemsUI** as its base theme, and paste `dist/sgds-odc.css` into its style sheet.
+3. Import both scripts and name them `sgds-web-components` and `sgds-odc`.
+4. Create the structures, client actions and blocks from `blocks/CATALOGUE.md`. Start with `SGDS_Button` and test it in an app before you build the rest.
 5. Publish the library.
 
 ### 2. Use it in an App
-1. In your app, choose **Manage Dependencies**, select the `SGDS` library, and tick the theme (and the script, if you imported it).
-2. Set the app's theme to the SGDS theme. Either select it in the module's **Theme** property, or set your app theme's **Base Theme** to `SGDS` so your own overrides sit on top.
-3. If you're using the web components, add the script to **Required Scripts** on your Layout block. Every screen will then load it.
+1. Choose **Manage Dependencies**, and tick the theme, blocks, structures and client actions you need.
+2. Set your app theme's **Base Theme** to `SGDS`.
+3. Drag blocks onto screens. On submit, call `SGDS_ValidateForm` and continue only when `IsValid` is True. ODC's own `Form.Valid` does not include fields that are inside blocks.
 
 ### 3. Use it
 **Utility classes.** Put them in any widget's **Style Classes** property:
@@ -52,7 +57,7 @@ sgds-container  >  sgds-grid  >  sgds-col-4 sgds-col-md-6 sgds-col-lg-4 …
            border-radius: var(--sgds-border-radius-md); color: var(--sgds-color-default); }
 ```
 
-**Web components.** Add an **HTML Element** widget, set **Tag** to `sgds-button`, then add attributes such as `variant = "primary"`. To handle `sgds-*` events, add a listener with JavaScript in `OnReady`.
+**Icons.** Icon parameters take SGDS icon names, such as `house` or `check-circle-fill`.
 
 **Night mode.**
 ```js
@@ -72,8 +77,10 @@ document.documentElement.classList.add("sgds-night-theme");    // .remove(...) t
   - Tailwind's prefixed theme variables that would overwrite SGDS tokens, such as `--sgds-border-width-1: var(--sgds-border-width-1)`, are removed.
   - Utility variables that the components also read, such as `--sgds-text-color-subtle`, are renamed to `--sgds-u-…`. Loading utilities therefore never changes how components look.
 - **OutSystems UI can win over a utility.** Each utility is a single class, so an OutSystems UI rule with a more specific selector (for example padding under `.main-content`) beats it. If a utility seems to have no effect, check the element in the browser's dev tools and set the value in your theme with a more specific selector instead.
-- **Verified:** every `<sgds-*>` component renders the same with this bundle as with the upstream `themes/day.css`, compared across 741 shadow-DOM elements. `preview-day.png` and `preview-night.png` show a sample.
-- **Page layout.** `layout/` holds an `SGDS_Layout` block with the standard masthead, main navigation and footer. See the build guide in that folder and open `layout/demo.html` to preview it.
+- **Verified in Chromium with SGDS 3.34.0:** the blocks' components look the same with this theme as with SGDS's own `day.css` (1,273 elements compared). All 36 generated block definitions were also created, updated and removed inside React 18 without errors. This has not yet been run in ODC itself.
+- **Links reload the page.** Block links are ordinary `<a>` links, not ODC's in-app navigation.
+- **Previews.** Open `blocks/demo.html`, `forms/demo.html` and `layout/demo.html` in a browser.
+- **Not wrapped:** `sgds-appnav` and the profile menus in `sgds-mainnav`.
 
 ## Rebuild / upgrade SGDS
 ```bash
