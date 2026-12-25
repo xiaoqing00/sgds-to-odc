@@ -9,7 +9,7 @@
  * ODC Placeholders.
  *
  * Requires sgds-web-components.umd.min.js to be loaded first.
- * Exposes: window.SGDSLayout.{url, renderHeader, renderFooter, renderSkipLink, wireSkipLink, setNightMode}
+ * Exposes: window.SGDSLayout.{url, renderHeader, renderFooter, renderSkipLink, renderSidebar, wireSkipLink, setNightMode}
  */
 (function (global) {
   "use strict";
@@ -69,6 +69,38 @@
     return h;
   }
 
+  // ODC calls Render whenever any parameter changes. Rebuild only when this
+  // part's own values changed, so an open menu or keyboard focus survives.
+  // The handlers are always replaced by the latest ones.
+  function unchanged(id, c) {
+    var h = document.getElementById(id);
+    if (!h) return false;
+    var key = JSON.stringify(c); // leaves functions out
+    var same = h.sgdsKey === key && !!h.firstChild;
+    h.sgdsKey = key;
+    h.sgdsOn = c;
+    return same;
+  }
+
+  // Profile menu items without a Url call onProfile with their Value.
+  function profile(c, h, base) {
+    var node = el("sgds-mainnav-profile", { slot: "profile", label: c.ProfileName, secondarytext: c.ProfileText, arialabel: "Account menu for " + (c.ProfileName || c.ProfileText) }, [
+      // On small screens SGDS hides the name and shows only the avatar.
+      el("sgds-avatar", { slot: "avatar", size: "sm", class: "sgds:lg:hidden", alt: "" })
+    ]);
+    parse(c.ProfileItems).forEach(function (it) {
+      var label = pick(it, "Label"), link = url(pick(it, "Url"), base), off = String(pick(it, "IsDisabled")).toLowerCase() === "true";
+      var item = el("sgds-dropdown-item", { arialabel: label, disabled: off }, [link ? el("a", { href: link, text: label }) : el("span", { text: label })]);
+      if (!off) item.addEventListener("click", function () {
+        if (!link && typeof h.sgdsOn.onProfile === "function") h.sgdsOn.onProfile(pick(it, "Value") || label);
+        // SGDS closes this menu only on a click outside it.
+        setTimeout(function () { document.body.dispatchEvent(new MouseEvent("click", { bubbles: true })); }, 0);
+      });
+      node.appendChild(item);
+    });
+    return node;
+  }
+
   function isActive(item, active) {
     if (!active) return false;
     return active === pick(item, "Label") || active === pick(item, "Url");
@@ -81,11 +113,14 @@
    *   ActiveItem: Label or Url of current page,
    *   ActionLabel, ActionUrl, ActionVariant ("primary"|"outline"),
    *   onAction: function()   (used when ActionUrl is empty),
+   *   ProfileName, ProfileText, ProfileItems: [{Label, Url, Value}],
+   *   onProfile: function(value)   (for profile items without a Url),
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
    */
   function renderHeader(hostId, config) {
     var c = config || {};
+    if (unchanged(hostId, c)) return document.getElementById(hostId).querySelector("sgds-mainnav");
     var h = host(hostId);
     var items = parse(c.MenuItems);
     var base = c.BaseUrl || appBase();
@@ -132,10 +167,11 @@
         text: c.ActionLabel
       });
       if (!c.ActionUrl && typeof c.onAction === "function") {
-        btn.addEventListener("click", function () { c.onAction(); });
+        btn.addEventListener("click", function () { h.sgdsOn.onAction(); });
       }
       nav.appendChild(btn);
     }
+    if (c.ProfileName || c.ProfileText) nav.appendChild(profile(c, h, base));
 
     h.appendChild(el("sgds-masthead", { fluid: !!c.Fluid }));
     h.appendChild(nav);
@@ -148,14 +184,20 @@
    *   Links: [{Column, Label, Url}]   (JSON text or array; grouped by Column),
    *   ContactUrl, FeedbackUrl, FaqUrl, SitemapUrl, PrivacyUrl, TermsUrl,
    *   CopyrightLiner,
+   *   IsSidebar: true for the light footer SGDS uses beside a side menu,
+   *   IsHidden: true for no footer,
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
    */
   function renderFooter(hostId, config) {
     var c = config || {};
+    if (unchanged(hostId, c)) return document.getElementById(hostId).firstChild;
     var h = host(hostId);
+    if (String(c.IsHidden).toLowerCase() === "true") return null;
     var base = c.BaseUrl || appBase();
     var footer = el("sgds-footer", {
+      tone: c.IsSidebar ? "neutral" : "",
+      layout: c.IsSidebar ? "sidebar" : "",
       copyrightliner: c.CopyrightLiner || "Government of Singapore",
       contacthref: url(c.ContactUrl, base) || "#",
       feedbackhref: url(c.FeedbackUrl, base) || "#",
@@ -204,6 +246,33 @@
     wireSkipLink(a.id, mainId);
   }
 
+  /**
+   * Side menu beside the page, and the button that opens it on small screens.
+   * config = { Items, ActiveItem, AriaLabel, MenuLabel, onSelect: function(value) }
+   */
+  function renderSidebar(hostId, buttonHostId, config) {
+    var c = config || {};
+    var bar = global.SGDSBlocks.render(hostId, "sidebar", { Items: c.Items, ActiveItem: c.ActiveItem, AriaLabel: c.AriaLabel }, { Select: c.onSelect });
+    if (bar.sgdsMenuReady !== true) {
+      bar.sgdsMenuReady = true;
+      // As an overlay it covers the page, so close it once an item is chosen.
+      bar.addEventListener("sgds-select", function () { if (global.innerWidth < 768) bar.collapsed = true; });
+    }
+    if (!unchanged(buttonHostId, { MenuLabel: c.MenuLabel })) {
+      // SGDS closes the menu on every click outside it, except on elements
+      // with data-sidebar-toggler.
+      var label = c.MenuLabel || "Menu";
+      var btn = el("sgds-button", { variant: "ghost", "data-sidebar-toggler": "true" }, [el("sgds-icon", { slot: "leftIcon", name: "menu", "data-sidebar-toggler": "true" })]);
+      btn.appendChild(document.createTextNode(label));
+      btn.addEventListener("click", function () {
+        var n = document.getElementById(hostId);
+        if (n && n.firstChild) n.firstChild.toggleCollapsed();
+      });
+      host(buttonHostId).appendChild(btn);
+    }
+    return bar;
+  }
+
   function setNightMode(on) {
     document.documentElement.classList.toggle("sgds-night-theme", !!on);
     try { localStorage.setItem("sgds-night", on ? "1" : "0"); } catch (e) {}
@@ -211,7 +280,7 @@
   // restore preference as early as possible
   try { if (localStorage.getItem("sgds-night") === "1") document.documentElement.classList.add("sgds-night-theme"); } catch (e) {}
 
-  global.SGDSLayout = { url: url, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
+  global.SGDSLayout = { url: url, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, renderSidebar: renderSidebar, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
 })(window);
 
 /*!
@@ -836,6 +905,14 @@
   var STATUS_ICON = { info: "info-circle-fill", success: "check-circle-fill", danger: "exclamation-circle-fill", warning: "exclamation-triangle-fill", neutral: "info-circle-fill" };
   var CARD_TAG = { basic: "sgds-card", image: "sgds-image-card", icon: "sgds-icon-card", thumbnail: "sgds-thumbnail-card" };
 
+  // A button in a table cell, unless it is a link.
+  function cellButton(e) { return e.target.closest("sgds-button[data-column]"); }
+  var CELL_ACTION = {
+    on: "click", inner: true, desc: "A button in a row was clicked: RowKey;Key of the column",
+    when: function (e) { var b = cellButton(e); return !!b && !b.href; },
+    value: function (e) { var b = cellButton(e); return b.closest("[data-id]").dataset.id + ";" + b.dataset.column; }
+  };
+
   // ---- the components -------------------------------------------------------
   // tag:       element name, or a function of the config
   // params:    block input parameters (see above)
@@ -937,13 +1014,16 @@
     },
     table: {
       block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
-      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
+      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), T("RowKey", "Id", "Attribute that identifies a row, for example Id or Grant.Id. Needed for buttons"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
       children: function (c) {
-        var cols = parse(c.Columns);
+        var cols = parse(c.Columns), key = c.RowKey || "Id";
         return [el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-head", {}, [text(pick(k, "Label"))]); }))].concat(parse(c.RowsJSON).map(function (r) {
-          return el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-cell", {}, [cell(k, r)]); }));
+          var row = el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-cell", {}, [cell(k, r, cols)]); }));
+          row.dataset.id = path(r, key);
+          return row;
         }));
-      }
+      },
+      events: { CellAction: CELL_ACTION }
     },
     datatable: {
       block: "SGDS_DataTable", tag: "sgds-data-table", summary: "Table with sorting, pages, row selection and row actions.",
@@ -966,7 +1046,7 @@
         });
         if (actions.length) head.push(el("sgds-data-table-head", {}, ["Actions"]));
         var rows = parse(c.RowsJSON).map(function (r) {
-          var cells = cols.map(function (k) { return el("sgds-data-table-cell", {}, [cell(k, r)]); });
+          var cells = cols.map(function (k) { return el("sgds-data-table-cell", {}, [cell(k, r, cols)]); });
           if (actions.length) cells.push(el("sgds-data-table-cell", {}, [el("sgds-overflow-menu", { size: "sm" }, menu(actions))]));
           var row = el("sgds-data-table-row", {}, cells);
           row.dataset.id = path(r, key);
@@ -981,6 +1061,7 @@
           on: "sgds-row-select", desc: "RowKey values of the ticked rows, separated by ;",
           value: function (e, n) { return Array.from(n.querySelectorAll("sgds-data-table-row")).filter(function (r) { return r.checked && r.dataset.id !== undefined; }).map(function (r) { return r.dataset.id; }).join(";"); }
         },
+        CellAction: CELL_ACTION,
         RowAction: { on: "sgds-select", inner: true, value: function (e) { return e.target.closest("sgds-data-table-row").dataset.id + ";" + e.detail.item.dataset.id; }, desc: "RowKey;action value" }
       }
     },
@@ -1050,10 +1131,13 @@
     },
     sidebar: {
       block: "SGDS_Sidebar", tag: "sgds-sidebar", summary: "Main side menu for internal tools and dashboards; can shrink to icons.",
-      params: [L("Items", "SGDS_Item", "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading"), T("ActiveItem", "", "Value of this page", "active"), T("Title", "", "Text at the top of the menu"), B("IsCollapsed", false, "Show icons only", "collapsed")],
+      params: [L("Items", "SGDS_Item", "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading. Description = badge text, for example 3; Tone = badge variant"), T("ActiveItem", "", "Value of this page", "active"), T("Title", "", "Text at the top of the menu"), B("IsCollapsed", false, "Show icons only", "collapsed"), T("AriaLabel", "Sidebar navigation", "Name of the menu for screen readers", "ariaLabel")],
       children: function (c) {
         var item = function (it) {
-          return el("sgds-sidebar-item", { title: pick(it, "Label"), name: idOf(it) }, [icon(pick(it, "Icon"), "icon", "md"), pick(it, "Url") && el("a", { href: url(pick(it, "Url")) })]);
+          var badge = text(pick(it, "Description"));
+          return el("sgds-sidebar-item", { title: pick(it, "Label"), name: idOf(it) }, [icon(pick(it, "Icon"), "icon", "md"),
+            badge && el("sgds-badge", { slot: "indicator", outlined: true, variant: pick(it, "Tone") || "white" }, [badge]),
+            pick(it, "Url") && el("a", { href: url(pick(it, "Url")), "aria-label": badge ? pick(it, "Label") + ", " + badge : "" })]);
         };
         return [c.Title && el("div", { slot: "upper" }, [c.Title])].concat(grouped(parse(c.Items)).map(function (g) {
           return g.name ? el("sgds-sidebar-section", { title: g.name, name: "section-" + g.name }, g.items.map(item)) : item(g.items[0]);
@@ -1172,11 +1256,24 @@
     }
   };
 
-  // Column Type: text (default), badge or link.
-  function cell(col, row) {
+  // Column Type: text (default), badge, link or button.
+  function cell(col, row, cols) {
     var v = path(row, text(pick(col, "Key")));
     var type = text(pick(col, "Type")).toLowerCase();
-    if (type === "badge" && v) return el("sgds-badge", { outlined: true, variant: path(row, text(pick(col, "ToneKey"))) || "neutral" }, [v]);
+    if (type === "badge" && v) {
+      var badges = v.split(";").map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+        return el("sgds-badge", { outlined: !truthy(pick(col, "IsSolid")), variant: path(row, text(pick(col, "ToneKey"))) || "neutral" }, [x]);
+      });
+      return badges.length === 1 ? badges[0] : el("div", { class: "sgds:flex sgds:flex-wrap sgds:gap-component-xs" }, badges);
+    }
+    if (type === "button") {
+      if (!v) return null; // no button in this row
+      // The name says which row it is for: "Review, AI risk assessment, Case triage assistant"
+      var about = cols.filter(function (k) { return text(pick(k, "Type")).toLowerCase() !== "button"; }).slice(0, 2).map(function (k) { return path(row, text(pick(k, "Key"))); });
+      var b = el("sgds-button", { size: "sm", variant: path(row, text(pick(col, "ToneKey"))) || "outline", href: url(path(row, text(pick(col, "UrlKey")))), arialabel: [v].concat(about).filter(Boolean).join(", ") }, [icon(pick(col, "Icon"), "leftIcon"), v]);
+      b.dataset.column = text(pick(col, "Key"));
+      return b;
+    }
     if (type === "link") return el("a", { href: url(path(row, text(pick(col, "UrlKey")))) || "#" }, [v]);
     return v;
   }

@@ -9,7 +9,7 @@
  * ODC Placeholders.
  *
  * Requires sgds-web-components.umd.min.js to be loaded first.
- * Exposes: window.SGDSLayout.{url, renderHeader, renderFooter, renderSkipLink, wireSkipLink, setNightMode}
+ * Exposes: window.SGDSLayout.{url, renderHeader, renderFooter, renderSkipLink, renderSidebar, wireSkipLink, setNightMode}
  */
 (function (global) {
   "use strict";
@@ -69,6 +69,38 @@
     return h;
   }
 
+  // ODC calls Render whenever any parameter changes. Rebuild only when this
+  // part's own values changed, so an open menu or keyboard focus survives.
+  // The handlers are always replaced by the latest ones.
+  function unchanged(id, c) {
+    var h = document.getElementById(id);
+    if (!h) return false;
+    var key = JSON.stringify(c); // leaves functions out
+    var same = h.sgdsKey === key && !!h.firstChild;
+    h.sgdsKey = key;
+    h.sgdsOn = c;
+    return same;
+  }
+
+  // Profile menu items without a Url call onProfile with their Value.
+  function profile(c, h, base) {
+    var node = el("sgds-mainnav-profile", { slot: "profile", label: c.ProfileName, secondarytext: c.ProfileText, arialabel: "Account menu for " + (c.ProfileName || c.ProfileText) }, [
+      // On small screens SGDS hides the name and shows only the avatar.
+      el("sgds-avatar", { slot: "avatar", size: "sm", class: "sgds:lg:hidden", alt: "" })
+    ]);
+    parse(c.ProfileItems).forEach(function (it) {
+      var label = pick(it, "Label"), link = url(pick(it, "Url"), base), off = String(pick(it, "IsDisabled")).toLowerCase() === "true";
+      var item = el("sgds-dropdown-item", { arialabel: label, disabled: off }, [link ? el("a", { href: link, text: label }) : el("span", { text: label })]);
+      if (!off) item.addEventListener("click", function () {
+        if (!link && typeof h.sgdsOn.onProfile === "function") h.sgdsOn.onProfile(pick(it, "Value") || label);
+        // SGDS closes this menu only on a click outside it.
+        setTimeout(function () { document.body.dispatchEvent(new MouseEvent("click", { bubbles: true })); }, 0);
+      });
+      node.appendChild(item);
+    });
+    return node;
+  }
+
   function isActive(item, active) {
     if (!active) return false;
     return active === pick(item, "Label") || active === pick(item, "Url");
@@ -81,11 +113,14 @@
    *   ActiveItem: Label or Url of current page,
    *   ActionLabel, ActionUrl, ActionVariant ("primary"|"outline"),
    *   onAction: function()   (used when ActionUrl is empty),
+   *   ProfileName, ProfileText, ProfileItems: [{Label, Url, Value}],
+   *   onProfile: function(value)   (for profile items without a Url),
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
    */
   function renderHeader(hostId, config) {
     var c = config || {};
+    if (unchanged(hostId, c)) return document.getElementById(hostId).querySelector("sgds-mainnav");
     var h = host(hostId);
     var items = parse(c.MenuItems);
     var base = c.BaseUrl || appBase();
@@ -132,10 +167,11 @@
         text: c.ActionLabel
       });
       if (!c.ActionUrl && typeof c.onAction === "function") {
-        btn.addEventListener("click", function () { c.onAction(); });
+        btn.addEventListener("click", function () { h.sgdsOn.onAction(); });
       }
       nav.appendChild(btn);
     }
+    if (c.ProfileName || c.ProfileText) nav.appendChild(profile(c, h, base));
 
     h.appendChild(el("sgds-masthead", { fluid: !!c.Fluid }));
     h.appendChild(nav);
@@ -148,14 +184,20 @@
    *   Links: [{Column, Label, Url}]   (JSON text or array; grouped by Column),
    *   ContactUrl, FeedbackUrl, FaqUrl, SitemapUrl, PrivacyUrl, TermsUrl,
    *   CopyrightLiner,
+   *   IsSidebar: true for the light footer SGDS uses beside a side menu,
+   *   IsHidden: true for no footer,
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
    */
   function renderFooter(hostId, config) {
     var c = config || {};
+    if (unchanged(hostId, c)) return document.getElementById(hostId).firstChild;
     var h = host(hostId);
+    if (String(c.IsHidden).toLowerCase() === "true") return null;
     var base = c.BaseUrl || appBase();
     var footer = el("sgds-footer", {
+      tone: c.IsSidebar ? "neutral" : "",
+      layout: c.IsSidebar ? "sidebar" : "",
       copyrightliner: c.CopyrightLiner || "Government of Singapore",
       contacthref: url(c.ContactUrl, base) || "#",
       feedbackhref: url(c.FeedbackUrl, base) || "#",
@@ -204,6 +246,33 @@
     wireSkipLink(a.id, mainId);
   }
 
+  /**
+   * Side menu beside the page, and the button that opens it on small screens.
+   * config = { Items, ActiveItem, AriaLabel, MenuLabel, onSelect: function(value) }
+   */
+  function renderSidebar(hostId, buttonHostId, config) {
+    var c = config || {};
+    var bar = global.SGDSBlocks.render(hostId, "sidebar", { Items: c.Items, ActiveItem: c.ActiveItem, AriaLabel: c.AriaLabel }, { Select: c.onSelect });
+    if (bar.sgdsMenuReady !== true) {
+      bar.sgdsMenuReady = true;
+      // As an overlay it covers the page, so close it once an item is chosen.
+      bar.addEventListener("sgds-select", function () { if (global.innerWidth < 768) bar.collapsed = true; });
+    }
+    if (!unchanged(buttonHostId, { MenuLabel: c.MenuLabel })) {
+      // SGDS closes the menu on every click outside it, except on elements
+      // with data-sidebar-toggler.
+      var label = c.MenuLabel || "Menu";
+      var btn = el("sgds-button", { variant: "ghost", "data-sidebar-toggler": "true" }, [el("sgds-icon", { slot: "leftIcon", name: "menu", "data-sidebar-toggler": "true" })]);
+      btn.appendChild(document.createTextNode(label));
+      btn.addEventListener("click", function () {
+        var n = document.getElementById(hostId);
+        if (n && n.firstChild) n.firstChild.toggleCollapsed();
+      });
+      host(buttonHostId).appendChild(btn);
+    }
+    return bar;
+  }
+
   function setNightMode(on) {
     document.documentElement.classList.toggle("sgds-night-theme", !!on);
     try { localStorage.setItem("sgds-night", on ? "1" : "0"); } catch (e) {}
@@ -211,5 +280,5 @@
   // restore preference as early as possible
   try { if (localStorage.getItem("sgds-night") === "1") document.documentElement.classList.add("sgds-night-theme"); } catch (e) {}
 
-  global.SGDSLayout = { url: url, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
+  global.SGDSLayout = { url: url, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, renderSidebar: renderSidebar, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
 })(window);

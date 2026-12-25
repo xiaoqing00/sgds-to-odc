@@ -11,7 +11,7 @@
   "Every block, structure, client action and the theme is Public",
   "Every block lists both scripts as Required Scripts, in this order",
   "Render runs one JSON Serialize node per entry in serializeNodes (JSONSerialize() is not available in expressions), then one JavaScript node with jsInputs as its inputs and renderJs as its code",
-  "Destroy is one JavaScript node with RootId = Root.Id",
+  "Destroy is one JavaScript node with destroyJs as its code and RootId = Root.Id as its input; SGDS_SidebarLayout uses SidebarHostId = SidebarHost.Id instead",
   "All event inputs are Text"
  ],
  "structures": [
@@ -63,7 +63,7 @@
   },
   {
    "name": "SGDS_Column",
-   "description": "One table column. Type is text, badge or link. ToneKey and UrlKey name the row attribute that holds the badge colour or link address",
+   "description": "One table column. Type is text, badge, link or button. ToneKey and UrlKey name the row attribute that holds the badge colour or button variant, and the link address. Icon is the icon in a button. Badge texts separated by ; become several badges; IsSolid = solid instead of light badges. A button column shows the text in Key; a row with no text has no button, and a button without an address fires OnCellAction",
    "attributes": [
     [
      "Key",
@@ -95,6 +95,14 @@
     ],
     [
      "IsSortable",
+     "Boolean"
+    ],
+    [
+     "Icon",
+     "Text"
+    ],
+    [
+     "IsSolid",
      "Boolean"
     ]
    ]
@@ -305,6 +313,24 @@
      "description": "primary or outline"
     },
     {
+     "name": "ProfileName",
+     "type": "Text",
+     "default": "",
+     "description": "Signed-in person, shown at the right of the header. Empty = no profile menu"
+    },
+    {
+     "name": "ProfileText",
+     "type": "Text",
+     "default": "",
+     "description": "Second line, for example role or division"
+    },
+    {
+     "name": "ProfileItems",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Profile menu: Label and Url. Without Url, OnProfileSelect fires"
+    },
+    {
      "name": "Fluid",
      "type": "Boolean",
      "default": false,
@@ -376,6 +402,11 @@
      "name": "OnActionClick",
      "input": "",
      "description": "The header button was clicked and ActionUrl is empty"
+    },
+    {
+     "name": "OnProfileSelect",
+     "input": "Value",
+     "description": "Value (or Label) of a profile item without a Url"
     }
    ],
    "placeholders": [
@@ -544,6 +575,21 @@
      "value": "ActionVariant"
     },
     {
+     "name": "ProfileName",
+     "type": "Text",
+     "value": "ProfileName"
+    },
+    {
+     "name": "ProfileText",
+     "type": "Text",
+     "value": "ProfileText"
+    },
+    {
+     "name": "ProfileItemsJSON",
+     "type": "Text",
+     "value": "SerializeProfileItems.JSON"
+    },
+    {
      "name": "Fluid",
      "type": "Boolean",
      "value": "Fluid"
@@ -599,13 +645,18 @@
      "value": "CopyrightLiner"
     }
    ],
-   "renderJs": "SGDSLayout.renderSkipLink($parameters.SkipHostId, $parameters.MainId);\nSGDSLayout.renderHeader($parameters.HeaderId, {\n  AppName: $parameters.AppName,\n  HomeUrl: $parameters.HomeUrl,\n  LogoUrl: $parameters.LogoUrl,\n  LogoAlt: $parameters.LogoAlt,\n  MenuItems: $parameters.MenuItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  ActionLabel: $parameters.ActionLabel,\n  ActionUrl: $parameters.ActionUrl,\n  ActionVariant: $parameters.ActionVariant,\n  Fluid: $parameters.Fluid,\n  onAction: function () { $actions.TriggerActionClick(); }\n});\nSGDSLayout.renderFooter($parameters.FooterId, {\n  Title: $parameters.FooterTitle,\n  Description: $parameters.FooterDescription,\n  Links: $parameters.FooterLinksJSON,\n  ContactUrl: $parameters.ContactUrl,\n  FeedbackUrl: $parameters.FeedbackUrl,\n  FaqUrl: $parameters.FaqUrl,\n  SitemapUrl: $parameters.SitemapUrl,\n  PrivacyUrl: $parameters.PrivacyUrl,\n  TermsUrl: $parameters.TermsUrl,\n  CopyrightLiner: $parameters.CopyrightLiner\n});",
+   "renderJs": "SGDSLayout.renderSkipLink($parameters.SkipHostId, $parameters.MainId);\nSGDSLayout.renderHeader($parameters.HeaderId, {\n  AppName: $parameters.AppName,\n  HomeUrl: $parameters.HomeUrl,\n  LogoUrl: $parameters.LogoUrl,\n  LogoAlt: $parameters.LogoAlt,\n  MenuItems: $parameters.MenuItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  ActionLabel: $parameters.ActionLabel,\n  ActionUrl: $parameters.ActionUrl,\n  ActionVariant: $parameters.ActionVariant,\n  ProfileName: $parameters.ProfileName,\n  ProfileText: $parameters.ProfileText,\n  ProfileItems: $parameters.ProfileItemsJSON,\n  Fluid: $parameters.Fluid,\n  onAction: function () { $actions.TriggerActionClick(); },\n  onProfile: function (value) { $actions.TriggerProfileSelect(value); }\n});\nSGDSLayout.renderFooter($parameters.FooterId, {\n  Title: $parameters.FooterTitle,\n  Description: $parameters.FooterDescription,\n  Links: $parameters.FooterLinksJSON,\n  ContactUrl: $parameters.ContactUrl,\n  FeedbackUrl: $parameters.FeedbackUrl,\n  FaqUrl: $parameters.FaqUrl,\n  SitemapUrl: $parameters.SitemapUrl,\n  PrivacyUrl: $parameters.PrivacyUrl,\n  TermsUrl: $parameters.TermsUrl,\n  CopyrightLiner: $parameters.CopyrightLiner\n});",
    "destroyJs": "",
    "serializeNodes": [
     {
      "name": "SerializeMenuItems",
      "input": "MenuItems",
      "output": "SerializeMenuItems.JSON"
+    },
+    {
+     "name": "SerializeProfileItems",
+     "input": "ProfileItems",
+     "output": "SerializeProfileItems.JSON"
     },
     {
      "name": "SerializeFooterLinks",
@@ -618,6 +669,491 @@
      "name": "TriggerActionClick",
      "input": "",
      "does": "Trigger Event OnActionClick"
+    },
+    {
+     "name": "TriggerProfileSelect",
+     "input": "NewValue",
+     "does": "Trigger Event OnProfileSelect with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_SidebarLayout",
+   "summary": "Page frame with a side menu, for internal tools and dashboards: skip link, masthead, main navigation, side menu, page content and light footer. The page content scrolls on its own. On small screens a button opens the side menu.",
+   "inputs": [
+    {
+     "name": "SidebarItems",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Side menu: Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading. Description = badge text, for example 3; Tone = badge variant"
+    },
+    {
+     "name": "ActiveSidebarItem",
+     "type": "Text",
+     "default": "",
+     "description": "Value of this page"
+    },
+    {
+     "name": "SidebarLabel",
+     "type": "Text",
+     "default": "Sidebar navigation",
+     "description": "Name of the side menu for screen readers"
+    },
+    {
+     "name": "MenuLabel",
+     "type": "Text",
+     "default": "Menu",
+     "description": "Text on the button that opens the side menu on small screens"
+    },
+    {
+     "name": "AppName",
+     "type": "Text",
+     "default": "",
+     "description": "Service name, shown when there is no logo"
+    },
+    {
+     "name": "HomeUrl",
+     "type": "Text",
+     "default": "./",
+     "description": "Address of the logo link"
+    },
+    {
+     "name": "LogoUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Logo picture"
+    },
+    {
+     "name": "LogoAlt",
+     "type": "Text",
+     "default": "",
+     "description": "Logo text for screen readers"
+    },
+    {
+     "name": "MenuItems",
+     "type": "SGDS_MenuItem List",
+     "default": "",
+     "description": "Main navigation"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "default": "",
+     "description": "Label or Url of this page"
+    },
+    {
+     "name": "ActionLabel",
+     "type": "Text",
+     "default": "",
+     "description": "Button at the right, for example Log in"
+    },
+    {
+     "name": "ActionUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Button address. Empty = OnActionClick fires"
+    },
+    {
+     "name": "ActionVariant",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary or outline"
+    },
+    {
+     "name": "ProfileName",
+     "type": "Text",
+     "default": "",
+     "description": "Signed-in person, shown at the right of the header. Empty = no profile menu"
+    },
+    {
+     "name": "ProfileText",
+     "type": "Text",
+     "default": "",
+     "description": "Second line, for example role or division"
+    },
+    {
+     "name": "ProfileItems",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Profile menu: Label and Url. Without Url, OnProfileSelect fires"
+    },
+    {
+     "name": "FooterTitle",
+     "type": "Text",
+     "default": "",
+     "description": "Footer title"
+    },
+    {
+     "name": "FooterDescription",
+     "type": "Text",
+     "default": "",
+     "description": "Footer text"
+    },
+    {
+     "name": "FooterLinks",
+     "type": "SGDS_FooterLink List",
+     "default": "",
+     "description": "Footer link columns"
+    },
+    {
+     "name": "ContactUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Contact link"
+    },
+    {
+     "name": "FeedbackUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Feedback link"
+    },
+    {
+     "name": "PrivacyUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Privacy statement link"
+    },
+    {
+     "name": "TermsUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Terms of use link"
+    },
+    {
+     "name": "FaqUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Optional FAQ link"
+    },
+    {
+     "name": "SitemapUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Optional sitemap link"
+    },
+    {
+     "name": "CopyrightLiner",
+     "type": "Text",
+     "default": "Government of Singapore",
+     "description": "Copyright owner"
+    },
+    {
+     "name": "IsFooterHidden",
+     "type": "Boolean",
+     "default": false,
+     "description": "Leave the footer out"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnSidebarSelect",
+     "input": "Value",
+     "description": "Value of the chosen side menu item"
+    },
+    {
+     "name": "OnActionClick",
+     "input": "",
+     "description": "The header button was clicked and ActionUrl is empty"
+    },
+    {
+     "name": "OnProfileSelect",
+     "input": "Value",
+     "description": "Value (or Label) of a profile item without a Url"
+    }
+   ],
+   "placeholders": [
+    "MainContent"
+   ],
+   "category": "Layout",
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "class": "sgds:h-screen sgds:flex sgds:flex-col sgds:overflow-hidden",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "SkipHost",
+      "class": "",
+      "children": []
+     },
+     {
+      "widget": "Container",
+      "name": "TopBar",
+      "class": "sgds:flex-none",
+      "children": [
+       {
+        "widget": "Container",
+        "name": "HeaderHost",
+        "class": "",
+        "attributes": {
+         "role": "banner"
+        },
+        "children": []
+       },
+       {
+        "widget": "Container",
+        "name": "MenuButtonHost",
+        "class": "sgds:md:hidden sgds:border-b sgds:border-default sgds:px-component-sm sgds:py-component-xs",
+        "children": []
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "Body",
+      "class": "sgds:relative sgds:flex sgds:flex-row sgds:flex-1 sgds:overflow-hidden",
+      "children": [
+       {
+        "widget": "Container",
+        "name": "SidebarHost",
+        "class": "sgds:flex-none sgds:h-full",
+        "children": []
+       },
+       {
+        "widget": "Container",
+        "name": "Page",
+        "class": "sgds:flex sgds:flex-col sgds:flex-1 sgds:min-w-0 sgds:overflow-y-auto",
+        "children": [
+         {
+          "widget": "Container",
+          "name": "MainArea",
+          "class": "sgds-container-sidebar sgds:py-layout-md sgds:flex-1",
+          "attributes": {
+           "role": "main"
+          },
+          "children": [
+           {
+            "widget": "Placeholder",
+            "name": "MainContent"
+           }
+          ]
+         },
+         {
+          "widget": "Container",
+          "name": "FooterHost",
+          "class": "",
+          "attributes": {
+           "role": "contentinfo"
+          },
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "SkipHostId",
+     "type": "Text",
+     "value": "SkipHost.Id"
+    },
+    {
+     "name": "HeaderId",
+     "type": "Text",
+     "value": "HeaderHost.Id"
+    },
+    {
+     "name": "MenuButtonHostId",
+     "type": "Text",
+     "value": "MenuButtonHost.Id"
+    },
+    {
+     "name": "SidebarHostId",
+     "type": "Text",
+     "value": "SidebarHost.Id"
+    },
+    {
+     "name": "MainId",
+     "type": "Text",
+     "value": "MainArea.Id"
+    },
+    {
+     "name": "FooterId",
+     "type": "Text",
+     "value": "FooterHost.Id"
+    },
+    {
+     "name": "SidebarItemsJSON",
+     "type": "Text",
+     "value": "SerializeSidebarItems.JSON"
+    },
+    {
+     "name": "ActiveSidebarItem",
+     "type": "Text",
+     "value": "ActiveSidebarItem"
+    },
+    {
+     "name": "SidebarLabel",
+     "type": "Text",
+     "value": "SidebarLabel"
+    },
+    {
+     "name": "MenuLabel",
+     "type": "Text",
+     "value": "MenuLabel"
+    },
+    {
+     "name": "AppName",
+     "type": "Text",
+     "value": "AppName"
+    },
+    {
+     "name": "HomeUrl",
+     "type": "Text",
+     "value": "HomeUrl"
+    },
+    {
+     "name": "LogoUrl",
+     "type": "Text",
+     "value": "LogoUrl"
+    },
+    {
+     "name": "LogoAlt",
+     "type": "Text",
+     "value": "LogoAlt"
+    },
+    {
+     "name": "MenuItemsJSON",
+     "type": "Text",
+     "value": "SerializeMenuItems.JSON"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "value": "ActiveItem"
+    },
+    {
+     "name": "ActionLabel",
+     "type": "Text",
+     "value": "ActionLabel"
+    },
+    {
+     "name": "ActionUrl",
+     "type": "Text",
+     "value": "ActionUrl"
+    },
+    {
+     "name": "ActionVariant",
+     "type": "Text",
+     "value": "ActionVariant"
+    },
+    {
+     "name": "ProfileName",
+     "type": "Text",
+     "value": "ProfileName"
+    },
+    {
+     "name": "ProfileText",
+     "type": "Text",
+     "value": "ProfileText"
+    },
+    {
+     "name": "ProfileItemsJSON",
+     "type": "Text",
+     "value": "SerializeProfileItems.JSON"
+    },
+    {
+     "name": "FooterTitle",
+     "type": "Text",
+     "value": "FooterTitle"
+    },
+    {
+     "name": "FooterDescription",
+     "type": "Text",
+     "value": "FooterDescription"
+    },
+    {
+     "name": "FooterLinksJSON",
+     "type": "Text",
+     "value": "SerializeFooterLinks.JSON"
+    },
+    {
+     "name": "ContactUrl",
+     "type": "Text",
+     "value": "ContactUrl"
+    },
+    {
+     "name": "FeedbackUrl",
+     "type": "Text",
+     "value": "FeedbackUrl"
+    },
+    {
+     "name": "PrivacyUrl",
+     "type": "Text",
+     "value": "PrivacyUrl"
+    },
+    {
+     "name": "TermsUrl",
+     "type": "Text",
+     "value": "TermsUrl"
+    },
+    {
+     "name": "FaqUrl",
+     "type": "Text",
+     "value": "FaqUrl"
+    },
+    {
+     "name": "SitemapUrl",
+     "type": "Text",
+     "value": "SitemapUrl"
+    },
+    {
+     "name": "CopyrightLiner",
+     "type": "Text",
+     "value": "CopyrightLiner"
+    },
+    {
+     "name": "IsFooterHidden",
+     "type": "Boolean",
+     "value": "IsFooterHidden"
+    }
+   ],
+   "renderJs": "SGDSLayout.renderSkipLink($parameters.SkipHostId, $parameters.MainId);\nSGDSLayout.renderHeader($parameters.HeaderId, {\n  AppName: $parameters.AppName,\n  HomeUrl: $parameters.HomeUrl,\n  LogoUrl: $parameters.LogoUrl,\n  LogoAlt: $parameters.LogoAlt,\n  MenuItems: $parameters.MenuItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  ActionLabel: $parameters.ActionLabel,\n  ActionUrl: $parameters.ActionUrl,\n  ActionVariant: $parameters.ActionVariant,\n  ProfileName: $parameters.ProfileName,\n  ProfileText: $parameters.ProfileText,\n  ProfileItems: $parameters.ProfileItemsJSON,\n  Fluid: true,\n  onAction: function () { $actions.TriggerActionClick(); },\n  onProfile: function (value) { $actions.TriggerProfileSelect(value); }\n});\nSGDSLayout.renderSidebar($parameters.SidebarHostId, $parameters.MenuButtonHostId, {\n  Items: $parameters.SidebarItemsJSON,\n  ActiveItem: $parameters.ActiveSidebarItem,\n  AriaLabel: $parameters.SidebarLabel,\n  MenuLabel: $parameters.MenuLabel,\n  onSelect: function (value) { $actions.TriggerSidebarSelect(value); }\n});\nSGDSLayout.renderFooter($parameters.FooterId, {\n  Title: $parameters.FooterTitle,\n  Description: $parameters.FooterDescription,\n  Links: $parameters.FooterLinksJSON,\n  ContactUrl: $parameters.ContactUrl,\n  FeedbackUrl: $parameters.FeedbackUrl,\n  FaqUrl: $parameters.FaqUrl,\n  SitemapUrl: $parameters.SitemapUrl,\n  PrivacyUrl: $parameters.PrivacyUrl,\n  TermsUrl: $parameters.TermsUrl,\n  CopyrightLiner: $parameters.CopyrightLiner,\n  IsSidebar: true,\n  IsHidden: $parameters.IsFooterHidden\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.SidebarHostId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeSidebarItems",
+     "input": "SidebarItems",
+     "output": "SerializeSidebarItems.JSON"
+    },
+    {
+     "name": "SerializeMenuItems",
+     "input": "MenuItems",
+     "output": "SerializeMenuItems.JSON"
+    },
+    {
+     "name": "SerializeProfileItems",
+     "input": "ProfileItems",
+     "output": "SerializeProfileItems.JSON"
+    },
+    {
+     "name": "SerializeFooterLinks",
+     "input": "FooterLinks",
+     "output": "SerializeFooterLinks.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerSidebarSelect",
+     "input": "NewValue",
+     "does": "Trigger Event OnSidebarSelect with Value = NewValue"
+    },
+    {
+     "name": "TriggerActionClick",
+     "input": "",
+     "does": "Trigger Event OnActionClick"
+    },
+    {
+     "name": "TriggerProfileSelect",
+     "input": "NewValue",
+     "does": "Trigger Event OnProfileSelect with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -2149,6 +2685,12 @@
      "description": "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"
     },
     {
+     "name": "RowKey",
+     "type": "Text",
+     "default": "Id",
+     "description": "Attribute that identifies a row, for example Id or Grant.Id. Needed for buttons"
+    },
+    {
      "name": "HasBorder",
      "type": "Boolean",
      "default": false,
@@ -2161,7 +2703,13 @@
      "description": "Shade the header row"
     }
    ],
-   "events": [],
+   "events": [
+    {
+     "name": "OnCellAction",
+     "input": "Value",
+     "description": "A button in a row was clicked: RowKey;Key of the column"
+    }
+   ],
    "placeholders": [],
    "tree": {
     "widget": "Container",
@@ -2185,6 +2733,11 @@
      "value": "RowsJSON"
     },
     {
+     "name": "RowKey",
+     "type": "Text",
+     "value": "RowKey"
+    },
+    {
      "name": "HasBorder",
      "type": "Boolean",
      "value": "HasBorder"
@@ -2195,7 +2748,7 @@
      "value": "HasHeaderBackground"
     }
    ],
-   "renderJs": "SGDSBlocks.render($parameters.RootId, \"table\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  HasBorder: $parameters.HasBorder,\n  HasHeaderBackground: $parameters.HasHeaderBackground\n});",
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"table\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  RowKey: $parameters.RowKey,\n  HasBorder: $parameters.HasBorder,\n  HasHeaderBackground: $parameters.HasHeaderBackground\n}, {\n  CellAction: function (value) { $actions.TriggerCellAction(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
    "serializeNodes": [
     {
@@ -2204,7 +2757,13 @@
      "output": "SerializeColumns.JSON"
     }
    ],
-   "clientActions": [],
+   "clientActions": [
+    {
+     "name": "TriggerCellAction",
+     "input": "NewValue",
+     "does": "Trigger Event OnCellAction with Value = NewValue"
+    }
+   ],
    "lifecycle": {
     "OnReady": "Render",
     "OnParametersChanged": "Render",
@@ -2300,6 +2859,11 @@
      "description": "RowKey values of the ticked rows, separated by ;"
     },
     {
+     "name": "OnCellAction",
+     "input": "Value",
+     "description": "A button in a row was clicked: RowKey;Key of the column"
+    },
+    {
      "name": "OnRowAction",
      "input": "Value",
      "description": "RowKey;action value"
@@ -2373,7 +2937,7 @@
      "value": "EmptyText"
     }
    ],
-   "renderJs": "SGDSBlocks.render($parameters.RootId, \"datatable\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  RowKey: $parameters.RowKey,\n  RowActions: $parameters.RowActionsJSON,\n  IsSelectable: $parameters.IsSelectable,\n  PageSize: $parameters.PageSize,\n  IsServerSide: $parameters.IsServerSide,\n  TotalCount: $parameters.TotalCount,\n  CurrentPage: $parameters.CurrentPage,\n  IsLoading: $parameters.IsLoading,\n  EmptyText: $parameters.EmptyText\n}, {\n  PageChange: function (value) { $actions.TriggerPageChange(value); },\n  Sort: function (value) { $actions.TriggerSort(value); },\n  SelectionChange: function (value) { $actions.TriggerSelectionChange(value); },\n  RowAction: function (value) { $actions.TriggerRowAction(value); }\n});",
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"datatable\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  RowKey: $parameters.RowKey,\n  RowActions: $parameters.RowActionsJSON,\n  IsSelectable: $parameters.IsSelectable,\n  PageSize: $parameters.PageSize,\n  IsServerSide: $parameters.IsServerSide,\n  TotalCount: $parameters.TotalCount,\n  CurrentPage: $parameters.CurrentPage,\n  IsLoading: $parameters.IsLoading,\n  EmptyText: $parameters.EmptyText\n}, {\n  PageChange: function (value) { $actions.TriggerPageChange(value); },\n  Sort: function (value) { $actions.TriggerSort(value); },\n  SelectionChange: function (value) { $actions.TriggerSelectionChange(value); },\n  CellAction: function (value) { $actions.TriggerCellAction(value); },\n  RowAction: function (value) { $actions.TriggerRowAction(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
    "serializeNodes": [
     {
@@ -2402,6 +2966,11 @@
      "name": "TriggerSelectionChange",
      "input": "NewValue",
      "does": "Trigger Event OnSelectionChange with Value = NewValue"
+    },
+    {
+     "name": "TriggerCellAction",
+     "input": "NewValue",
+     "does": "Trigger Event OnCellAction with Value = NewValue"
     },
     {
      "name": "TriggerRowAction",
@@ -3243,7 +3812,7 @@
      "name": "Items",
      "type": "SGDS_Item List",
      "default": "",
-     "description": "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading"
+     "description": "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading. Description = badge text, for example 3; Tone = badge variant"
     },
     {
      "name": "ActiveItem",
@@ -3262,6 +3831,12 @@
      "type": "Boolean",
      "default": false,
      "description": "Show icons only"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "default": "Sidebar navigation",
+     "description": "Name of the menu for screen readers"
     }
    ],
    "events": [
@@ -3302,9 +3877,14 @@
      "name": "IsCollapsed",
      "type": "Boolean",
      "value": "IsCollapsed"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "value": "AriaLabel"
     }
    ],
-   "renderJs": "SGDSBlocks.render($parameters.RootId, \"sidebar\", {\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  Title: $parameters.Title,\n  IsCollapsed: $parameters.IsCollapsed\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"sidebar\", {\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  Title: $parameters.Title,\n  IsCollapsed: $parameters.IsCollapsed,\n  AriaLabel: $parameters.AriaLabel\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
    "serializeNodes": [
     {
