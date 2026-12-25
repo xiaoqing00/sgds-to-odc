@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SGDS_Layout demo</title>
+<link rel="stylesheet" href="../dist/sgds-odc.css"><link rel="stylesheet" href="sgds-layout.css">
+<script src="../dist/sgds-web-components.umd.min.js"></script><script src="sgds-layout.js"></script>
+</head><body>
+<!-- ===== Same widget tree as the SGDS_Layout block in ODC ===== -->
+<div class="sgds-layout">
+  <a class="sgds-layout__skip" id="SkipLink" href="#">Skip to main content</a>
+  <header class="sgds-layout__header" id="HeaderHost"></header>
+  <main class="sgds-layout__main" id="MainContent" tabindex="-1">
+    <div class="sgds-container">
+      <div class="sgds-layout__breadcrumbs"><!-- Placeholder: Breadcrumbs -->
+        <sgds-breadcrumb><sgds-breadcrumb-item><a href="#">Home</a></sgds-breadcrumb-item><sgds-breadcrumb-item><a href="#">Grants</a></sgds-breadcrumb-item><sgds-breadcrumb-item active><a href="#">Apply</a></sgds-breadcrumb-item></sgds-breadcrumb>
+      </div>
+      <div class="sgds-layout__title-row">
+        <div class="sgds-layout__title"><h1>Apply for a grant</h1></div><!-- Placeholder: Title -->
+        <div class="sgds-layout__actions"><sgds-button variant="outline">Save draft</sgds-button><sgds-button>Submit</sgds-button></div><!-- Placeholder: Actions -->
+      </div>
+      <div class="sgds-layout__content"><!-- Placeholder: MainContent -->
+        <div class="sgds-grid">
+          <div class="sgds-col-4 sgds-col-lg-8">
+            <div class="sgds:flex sgds:flex-col sgds:gap-form-xl sgds:p-component-lg sgds:bg-surface-raised sgds:rounded-lg sgds:shadow-1">
+              <sgds-input label="Full name" hinttext="As shown in NRIC"></sgds-input>
+              <sgds-input label="Email" type="email"></sgds-input>
+              <sgds-textarea label="Purpose"></sgds-textarea>
+            </div>
+          </div>
+          <div class="sgds-col-4 sgds-col-lg-4">
+            <sgds-alert show variant="info" title="Before you start">Have your company UEN ready.</sgds-alert>
+            <button id="night" class="sgds:mt-md">Toggle night mode</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="sgds-layout__footer" id="FooterHost"></footer>
+</div>
+<script>
+  // == what the block's OnReady / OnParametersChanged JS nodes do ==
+  SGDSLayout.renderHeader("HeaderHost", {
+    AppName: "GrantPortal", HomeUrl: "#",
+    MenuItems: JSON.stringify([
+      {Label:"Home",Url:"#home",Group:""},{Label:"Apply",Url:"#apply",Group:""},
+      {Label:"My applications",Url:"#mine",Group:""},
+      {Label:"Eligibility",Url:"#elig",Group:"Resources"},{Label:"FAQ",Url:"#faq",Group:"Resources"}]),
+    ActiveItem: "Apply", ActionLabel: "Log in", ActionUrl: "#login"
+  });
+  SGDSLayout.renderFooter("FooterHost", {
+    Title: "GrantPortal", Description: "One place to apply for and track government grants.",
+    Links: JSON.stringify([{Column:"Grants",Label:"All grants",Url:"#"},{Column:"Grants",Label:"Eligibility",Url:"#"},
+      {Column:"Help",Label:"FAQ",Url:"#"},{Column:"Help",Label:"Contact",Url:"#"}]),
+    ContactUrl:"#", FeedbackUrl:"#", PrivacyUrl:"#", TermsUrl:"#"
+  });
+  SGDSLayout.wireSkipLink("SkipLink", "MainContent");
+  document.getElementById("night").onclick = () =>
+    SGDSLayout.setNightMode(!document.documentElement.classList.contains("sgds-night-theme"));
+</script>
+</body></html>

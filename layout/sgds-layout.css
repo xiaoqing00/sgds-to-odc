@@ -1,0 +1,88 @@
+/* SGDS_Layout block — paste into the SGDS theme (after sgds-odc.css)
+   or into the SGDS_Layout block's own Style Sheet. */
+
+body {
+  margin: 0;
+  font-family: var(--sgds-font-family-body);
+  color: var(--sgds-color-default);
+  background-color: var(--sgds-bg-default);
+}
+
+.sgds-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Skip link: hidden until focused (keyboard users) */
+.sgds-layout__skip {
+  position: absolute;
+  left: var(--sgds-spacer-4);
+  top: -100px;
+  z-index: var(--sgds-z-index-modal);
+  padding: var(--sgds-spacer-3) var(--sgds-spacer-5);
+  background: var(--sgds-primary-bg-default);
+  color: var(--sgds-primary-color-fixed-light);
+  border-radius: var(--sgds-border-radius-md);
+  text-decoration: none;
+}
+.sgds-layout__skip:focus { top: var(--sgds-spacer-4); }
+
+.sgds-layout__header {
+  position: sticky;
+  top: 0;
+  z-index: var(--sgds-z-index-sticky);
+  background: var(--sgds-surface-default);
+}
+
+/* Text brand when no logo is given */
+.sgds-layout__brand {
+  font-size: var(--sgds-font-size-heading-sm);
+  font-weight: var(--sgds-font-weight-bold);
+  color: var(--sgds-color-default);
+  text-decoration: none;
+}
+
+.sgds-layout__main {
+  flex: 1 0 auto;
+  padding-top: var(--sgds-layout-padding-md);
+  padding-bottom: var(--sgds-layout-padding-lg);
+}
+.sgds-layout__main:focus { outline: none; }
+
+.sgds-layout__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgds-gap-md);
+  margin-top: var(--sgds-spacer-4);
+  margin-bottom: var(--sgds-layout-gap-md);
+}
+
+.sgds-layout__title h1,
+.sgds-layout__title .heading1 {
+  margin: 0;
+  font-size: var(--sgds-font-size-heading-lg);
+  line-height: var(--sgds-line-height-lg);
+  font-weight: var(--sgds-font-weight-bold);
+  color: var(--sgds-heading-color-default);
+}
+
+.sgds-layout__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sgds-gap-sm);
+}
+
+/* Hide empty placeholders so they don't add spacing. ODC wraps each
+   Placeholder in its own <div>, so the container is never truly :empty.
+   Hide it when it holds only <div> wrappers and no other element (ODC
+   Text, Link, Button, Image and <sgds-*> widgets are never plain divs).
+   Kept as two rules so browsers without :has() still apply :empty. */
+.sgds-layout__breadcrumbs:empty,
+.sgds-layout__actions:empty { display: none; }
+.sgds-layout__breadcrumbs:not(:has(:not(div))),
+.sgds-layout__actions:not(:has(:not(div))) { display: none; }
+
+.sgds-layout__footer { flex-shrink: 0; }
