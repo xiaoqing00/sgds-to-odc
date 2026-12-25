@@ -1,0 +1,527 @@
+[
+ {
+  "key": "button",
+  "caption": "variant: primary",
+  "file": "variants/button_0.png"
+ },
+ {
+  "key": "button",
+  "caption": "variant: outline",
+  "file": "variants/button_1.png"
+ },
+ {
+  "key": "button",
+  "caption": "variant: ghost",
+  "file": "variants/button_2.png"
+ },
+ {
+  "key": "button",
+  "caption": "variant: danger",
+  "file": "variants/button_3.png"
+ },
+ {
+  "key": "button",
+  "caption": "size: xs",
+  "file": "variants/button_4.png"
+ },
+ {
+  "key": "button",
+  "caption": "size: sm",
+  "file": "variants/button_5.png"
+ },
+ {
+  "key": "button",
+  "caption": "size: md",
+  "file": "variants/button_6.png"
+ },
+ {
+  "key": "button",
+  "caption": "size: lg",
+  "file": "variants/button_7.png"
+ },
+ {
+  "key": "button",
+  "caption": "tone: brand",
+  "file": "variants/button_8.png"
+ },
+ {
+  "key": "button",
+  "caption": "tone: danger",
+  "file": "variants/button_9.png"
+ },
+ {
+  "key": "button",
+  "caption": "tone: neutral",
+  "file": "variants/button_10.png"
+ },
+ {
+  "key": "icon-button",
+  "caption": "variant: primary",
+  "file": "variants/icon-button_11.png"
+ },
+ {
+  "key": "icon-button",
+  "caption": "variant: outline",
+  "file": "variants/icon-button_12.png"
+ },
+ {
+  "key": "icon-button",
+  "caption": "variant: ghost",
+  "file": "variants/icon-button_13.png"
+ },
+ {
+  "key": "icon-button",
+  "caption": "variant: danger",
+  "file": "variants/icon-button_14.png"
+ },
+ {
+  "key": "link",
+  "caption": "variant: primary",
+  "file": "variants/link_15.png"
+ },
+ {
+  "key": "link",
+  "caption": "variant: danger",
+  "file": "variants/link_16.png"
+ },
+ {
+  "key": "link",
+  "caption": "variant: neutral",
+  "file": "variants/link_17.png"
+ },
+ {
+  "key": "link",
+  "caption": "variant: light",
+  "file": "variants/link_18.png"
+ },
+ {
+  "key": "link",
+  "caption": "variant: dark",
+  "file": "variants/link_19.png"
+ },
+ {
+  "key": "link",
+  "caption": "size: xs",
+  "file": "variants/link_20.png"
+ },
+ {
+  "key": "link",
+  "caption": "size: sm",
+  "file": "variants/link_21.png"
+ },
+ {
+  "key": "link",
+  "caption": "size: md",
+  "file": "variants/link_22.png"
+ },
+ {
+  "key": "link",
+  "caption": "size: lg",
+  "file": "variants/link_23.png"
+ },
+ {
+  "key": "alert",
+  "caption": "variant: info",
+  "file": "variants/alert_24.png"
+ },
+ {
+  "key": "alert",
+  "caption": "variant: success",
+  "file": "variants/alert_25.png"
+ },
+ {
+  "key": "alert",
+  "caption": "variant: danger",
+  "file": "variants/alert_26.png"
+ },
+ {
+  "key": "alert",
+  "caption": "variant: warning",
+  "file": "variants/alert_27.png"
+ },
+ {
+  "key": "alert",
+  "caption": "variant: neutral",
+  "file": "variants/alert_28.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: primary",
+  "file": "variants/badge_29.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: accent",
+  "file": "variants/badge_30.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: success",
+  "file": "variants/badge_31.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: danger",
+  "file": "variants/badge_32.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: warning",
+  "file": "variants/badge_33.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: cyan",
+  "file": "variants/badge_34.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: purple",
+  "file": "variants/badge_35.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: neutral",
+  "file": "variants/badge_36.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: white",
+  "file": "variants/badge_37.png"
+ },
+ {
+  "key": "badge",
+  "caption": "variant: info",
+  "file": "variants/badge_38.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "size: 2-xs",
+  "file": "variants/avatar_39.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "size: xs",
+  "file": "variants/avatar_40.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "size: sm",
+  "file": "variants/avatar_41.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "size: md",
+  "file": "variants/avatar_42.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "size: lg",
+  "file": "variants/avatar_43.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: blue",
+  "file": "variants/avatar_44.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: green",
+  "file": "variants/avatar_45.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: red",
+  "file": "variants/avatar_46.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: yellow",
+  "file": "variants/avatar_47.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: purple",
+  "file": "variants/avatar_48.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: cyan",
+  "file": "variants/avatar_49.png"
+ },
+ {
+  "key": "avatar",
+  "caption": "tone: black",
+  "file": "variants/avatar_50.png"
+ },
+ {
+  "key": "progress-bar",
+  "caption": "variant: primary",
+  "file": "variants/progress-bar_51.png"
+ },
+ {
+  "key": "progress-bar",
+  "caption": "variant: neutral",
+  "file": "variants/progress-bar_52.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "variant: primary",
+  "file": "variants/spinner_53.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "variant: neutral",
+  "file": "variants/spinner_54.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "size: xs",
+  "file": "variants/spinner_55.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "size: sm",
+  "file": "variants/spinner_56.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "size: md",
+  "file": "variants/spinner_57.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "size: lg",
+  "file": "variants/spinner_58.png"
+ },
+ {
+  "key": "spinner",
+  "caption": "size: xl",
+  "file": "variants/spinner_59.png"
+ },
+ {
+  "key": "toast",
+  "caption": "variant: success",
+  "file": "variants/toast_60.png"
+ },
+ {
+  "key": "toast",
+  "caption": "variant: warning",
+  "file": "variants/toast_61.png"
+ },
+ {
+  "key": "toast",
+  "caption": "variant: danger",
+  "file": "variants/toast_62.png"
+ },
+ {
+  "key": "toast",
+  "caption": "variant: info",
+  "file": "variants/toast_63.png"
+ },
+ {
+  "key": "tab",
+  "caption": "variant: underlined",
+  "file": "variants/tab_64.png"
+ },
+ {
+  "key": "tab",
+  "caption": "variant: solid",
+  "file": "variants/tab_65.png"
+ },
+ {
+  "key": "pagination",
+  "caption": "variant: default",
+  "file": "variants/pagination_66.png"
+ },
+ {
+  "key": "pagination",
+  "caption": "variant: number",
+  "file": "variants/pagination_67.png"
+ },
+ {
+  "key": "pagination",
+  "caption": "variant: button",
+  "file": "variants/pagination_68.png"
+ },
+ {
+  "key": "pagination",
+  "caption": "variant: description",
+  "file": "variants/pagination_69.png"
+ },
+ {
+  "key": "accordion",
+  "caption": "variant: default",
+  "file": "variants/accordion_70.png"
+ },
+ {
+  "key": "accordion",
+  "caption": "variant: border",
+  "file": "variants/accordion_71.png"
+ },
+ {
+  "key": "input",
+  "caption": "size: lg",
+  "file": "variants/input_72.png"
+ },
+ {
+  "key": "input",
+  "caption": "size: md",
+  "file": "variants/input_73.png"
+ },
+ {
+  "key": "checkbox",
+  "caption": "size: lg",
+  "file": "variants/checkbox_74.png"
+ },
+ {
+  "key": "checkbox",
+  "caption": "size: md",
+  "file": "variants/checkbox_75.png"
+ },
+ {
+  "key": "radio",
+  "caption": "size: lg",
+  "file": "variants/radio_76.png"
+ },
+ {
+  "key": "radio",
+  "caption": "size: md",
+  "file": "variants/radio_77.png"
+ },
+ {
+  "key": "select",
+  "caption": "size: lg",
+  "file": "variants/select_78.png"
+ },
+ {
+  "key": "select",
+  "caption": "size: md",
+  "file": "variants/select_79.png"
+ },
+ {
+  "key": "textarea",
+  "caption": "size: lg",
+  "file": "variants/textarea_80.png"
+ },
+ {
+  "key": "textarea",
+  "caption": "size: md",
+  "file": "variants/textarea_81.png"
+ },
+ {
+  "key": "switch",
+  "caption": "size: sm",
+  "file": "variants/switch_82.png"
+ },
+ {
+  "key": "switch",
+  "caption": "size: md",
+  "file": "variants/switch_83.png"
+ },
+ {
+  "key": "switch",
+  "caption": "size: lg",
+  "file": "variants/switch_84.png"
+ },
+ {
+  "key": "datepicker",
+  "caption": "mode: single",
+  "file": "variants/datepicker_85.png"
+ },
+ {
+  "key": "datepicker",
+  "caption": "mode: range",
+  "file": "variants/datepicker_86.png"
+ },
+ {
+  "key": "file-upload",
+  "caption": "variant: default",
+  "file": "variants/file-upload_87.png"
+ },
+ {
+  "key": "file-upload",
+  "caption": "variant: drag-and-drop",
+  "file": "variants/file-upload_88.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: xs",
+  "file": "variants/icon_89.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: sm",
+  "file": "variants/icon_90.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: md",
+  "file": "variants/icon_91.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: lg",
+  "file": "variants/icon_92.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: xl",
+  "file": "variants/icon_93.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: 2-xl",
+  "file": "variants/icon_94.png"
+ },
+ {
+  "key": "icon",
+  "caption": "size: 3-xl",
+  "file": "variants/icon_95.png"
+ },
+ {
+  "key": "status-dot",
+  "caption": "tone: danger",
+  "file": "variants/status-dot_96.png"
+ },
+ {
+  "key": "status-dot",
+  "caption": "tone: success",
+  "file": "variants/status-dot_97.png"
+ },
+ {
+  "key": "status-dot",
+  "caption": "tone: neutral",
+  "file": "variants/status-dot_98.png"
+ },
+ {
+  "key": "status-dot",
+  "caption": "tone: warning",
+  "file": "variants/status-dot_99.png"
+ },
+ {
+  "key": "status-dot",
+  "caption": "tone: accent",
+  "file": "variants/status-dot_100.png"
+ },
+ {
+  "key": "close-button",
+  "caption": "size: sm",
+  "file": "variants/close-button_101.png"
+ },
+ {
+  "key": "close-button",
+  "caption": "size: md",
+  "file": "variants/close-button_102.png"
+ },
+ {
+  "key": "combo-box",
+  "caption": "size: lg",
+  "file": "variants/combo-box_103.png"
+ },
+ {
+  "key": "combo-box",
+  "caption": "size: md",
+  "file": "variants/combo-box_104.png"
+ }
+]

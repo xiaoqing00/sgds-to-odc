@@ -22,6 +22,17 @@ def img_tag(key):
 def cls(m):
     m = m.lower()
     return "direct" if m.startswith("direct") else ("partial" if m.startswith("partial") else "none")
+import json
+VAR = json.load(open("/home/claude/render/variants/index.json"))
+def gallery(key):
+    items = [v for v in VAR if v["key"] == key]
+    if not items:
+        return ""
+    cells = []
+    for v in items:
+        b64 = base64.b64encode(open("/home/claude/render/" + v["file"], "rb").read()).decode()
+        cells.append(f'<figure class="vitem"><img alt="" src="data:image/png;base64,{b64}"><figcaption>{html.escape(v["caption"])}</figcaption></figure>')
+    return '<div class="vhead">Variants</div><div class="vgrid">' + "".join(cells) + '</div>'
 cards = []
 for r in rows:
     subs = f'<div class="sub">Sub-elements: {html.escape(r["subs"].replace("`",""))}</div>' if r["subs"] else ""
@@ -30,6 +41,7 @@ for r in rows:
   <div class="tagrow"><code>{html.escape(r['tag'])}</code><button onclick="copyTag(this,'{html.escape(r['tag'])}')">Copy</button></div>
   {subs}
   <div class="imgbox">{img_tag(r['key'])}</div>
+  {gallery(r["key"])}
   <dl>
     <dt>SGDS variants and sizes</dt><dd>{html.escape(r["sgds"].replace("`",""))}</dd>
     <dt>OutSystems UI</dt><dd>{html.escape(r["osui"].replace("`",""))}</dd>
@@ -53,6 +65,7 @@ button{{font-size:12px;padding:5px 10px;border:1px solid #bbb;border-radius:6px;
 .imgbox{{background:#fff;border:1px dashed #d0d0d8;border-radius:8px;min-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}}
 .imgbox img{{max-width:100%;height:auto}} .noimg{{color:#888;font-size:13px;text-align:center;padding:12px}}
 dl{{margin:0;font-size:13px;display:grid;gap:4px}} dt{{font-weight:600;color:#333}} dd{{margin:0 0 6px;color:#444}}
+.vhead{{font-size:12px;font-weight:600;color:#333;margin-top:4px}} .vgrid{{display:flex;flex-wrap:wrap;gap:10px}} .vitem{{margin:0;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;max-width:100%}} .vitem img{{max-width:100%;height:auto}} .vitem figcaption{{font:11px monospace;color:#555;margin-top:4px}}
 footer{{padding:12px 28px 28px;color:#666;font-size:13px}}
 </style></head><body>
 <header>

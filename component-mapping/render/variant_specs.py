@@ -1,0 +1,33 @@
+# (group key, caption, markup). Group key = component key used in the preview.
+def _btn(tag, attr, vals, extra=""):
+    return [(tag, f"{attr}: {v}", f'<sgds-{tag} {attr}="{v}"{extra}>{v.title()}</sgds-{tag}>') for v in vals]
+S = []
+S += _btn("button", "variant", ["primary", "outline", "ghost", "danger"])
+S += _btn("button", "size", ["xs", "sm", "md", "lg"])
+S += _btn("button", "tone", ["brand", "danger", "neutral"])
+S += [("icon-button", f"variant: {v}", f'<sgds-icon-button name="search" aria-label="Search" variant="{v}"></sgds-icon-button>') for v in ["primary", "outline", "ghost", "danger"]]
+S += [("link", f"variant: {v}", f'<sgds-link variant="{v}" href="#">Link {v}</sgds-link>') for v in ["primary", "danger", "neutral", "light", "dark"]]
+S += [("link", f"size: {v}", f'<sgds-link size="{v}" href="#">Link {v}</sgds-link>') for v in ["xs", "sm", "md", "lg"]]
+S += [("alert", f"variant: {v}", f'<sgds-alert show variant="{v}" style="width:300px">{v.title()} alert</sgds-alert>') for v in ["info", "success", "danger", "warning", "neutral"]]
+S += [("badge", f"variant: {v}", f'<sgds-badge show variant="{v}">{v}</sgds-badge>') for v in ["primary", "accent", "success", "danger", "warning", "cyan", "purple", "neutral", "white", "info"]]
+S += [("avatar", f"size: {v}", f'<sgds-avatar initials="JD" variant="initials" size="{v}"></sgds-avatar>') for v in ["2-xs", "xs", "sm", "md", "lg"]]
+S += [("avatar", f"tone: {v}", f'<sgds-avatar initials="JD" variant="initials" tone="{v}"></sgds-avatar>') for v in ["blue", "green", "red", "yellow", "purple", "cyan", "black"]]
+S += [("progress-bar", f"variant: {v}", f'<sgds-progress-bar value="60" variant="{v}" style="width:200px"></sgds-progress-bar>') for v in ["primary", "neutral"]]
+S += [("spinner", f"variant: {v}", f'<sgds-spinner variant="{v}" label="Loading"></sgds-spinner>') for v in ["primary", "neutral"]]
+S += [("spinner", f"size: {v}", f'<sgds-spinner size="{v}" label="Loading"></sgds-spinner>') for v in ["xs", "sm", "md", "lg", "xl"]]
+S += [("toast", f"variant: {v}", f'<sgds-toast show variant="{v}" title="{v.title()}" style="position:relative;width:240px">Message</sgds-toast>') for v in ["success", "warning", "danger", "info"]]
+S += [("tab", f"variant: {v}", f'<sgds-tab-group variant="{v}" style="width:220px"><sgds-tab panel="a" active>Tab one</sgds-tab><sgds-tab panel="b">Tab two</sgds-tab><sgds-tab-panel name="a" active>Panel</sgds-tab-panel><sgds-tab-panel name="b">Panel</sgds-tab-panel></sgds-tab-group>') for v in ["underlined", "solid"]]
+S += [("pagination", f"variant: {v}", f'<sgds-pagination variant="{v}" data-length="100" current-page="2" items-per-page="10"></sgds-pagination>') for v in ["default", "number", "button", "description"]]
+S += [("accordion", f"variant: {v}", f'<sgds-accordion variant="{v}" style="width:300px"><sgds-accordion-item open><span slot="header">Section</span><span slot="content">Content</span></sgds-accordion-item></sgds-accordion>') for v in ["default", "border"]]
+S += [("input", f"size: {v}", f'<sgds-input size="{v}" label="Label" placeholder="Enter text" style="width:260px"></sgds-input>') for v in ["lg", "md"]]
+S += [("checkbox", f"size: {v}", f'<sgds-checkbox size="{v}" label="Checkbox" checked></sgds-checkbox>') for v in ["lg", "md"]]
+S += [("radio", f"size: {v}", f'<sgds-radio-group size="{v}" label="Radio"><sgds-radio value="a" checked>Option A</sgds-radio><sgds-radio value="b">Option B</sgds-radio></sgds-radio-group>') for v in ["lg", "md"]]
+S += [("select", f"size: {v}", f'<sgds-select size="{v}" label="Select" placeholder="Choose" style="width:260px"><sgds-select-option value="a">Option A</sgds-select-option></sgds-select>') for v in ["lg", "md"]]
+S += [("textarea", f"size: {v}", f'<sgds-textarea size="{v}" label="Textarea" placeholder="Enter text" style="width:260px"></sgds-textarea>') for v in ["lg", "md"]]
+S += [("switch", f"size: {v}", f'<sgds-switch size="{v}" checked>Switch</sgds-switch>') for v in ["sm", "md", "lg"]]
+S += [("datepicker", f"mode: {v}", f'<sgds-datepicker mode="{v}" label="Date" value="25/12/2026" style="width:260px"></sgds-datepicker>') for v in ["single", "range"]]
+S += [("file-upload", f"variant: {v}", f'<sgds-file-upload variant="{v}" label="Upload file" hint-text="PDF up to 5MB" style="width:280px"></sgds-file-upload>') for v in ["default", "drag-and-drop"]]
+S += [("icon", f"size: {v}", f'<sgds-icon name="info-circle-fill" size="{v}"></sgds-icon>') for v in ["xs", "sm", "md", "lg", "xl", "2-xl", "3-xl"]]
+S += [("status-dot", f"tone: {v}", f'<sgds-status-dot tone="{v}"></sgds-status-dot>') for v in ["danger", "success", "neutral", "warning", "accent"]]
+S += [("close-button", f"size: {v}", f'<sgds-close-button size="{v}"></sgds-close-button>') for v in ["sm", "md"]]
+S += [("combo-box", f"size: {v}", f'<sgds-combo-box size="{v}" label="Combo" placeholder="Choose" style="width:260px"><sgds-combo-box-option value="a">Option A</sgds-combo-box-option></sgds-combo-box>') for v in ["lg", "md"]]
