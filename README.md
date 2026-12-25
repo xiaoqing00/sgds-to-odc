@@ -77,7 +77,7 @@ document.documentElement.classList.add("sgds-night-theme");    // .remove(...) t
   - Tailwind's prefixed theme variables that would overwrite SGDS tokens, such as `--sgds-border-width-1: var(--sgds-border-width-1)`, are removed.
   - Utility variables that the components also read, such as `--sgds-text-color-subtle`, are renamed to `--sgds-u-…`. Loading utilities therefore never changes how components look.
 - **OutSystems UI can win over a utility.** Each utility is a single class, so an OutSystems UI rule with a more specific selector (for example padding under `.main-content`) beats it. If a utility seems to have no effect, check the element in the browser's dev tools and set the value in your theme with a more specific selector instead.
-- **Verified in Chromium with SGDS 3.34.0:** the blocks' components look the same with this theme as with SGDS's own `day.css` (1,273 elements compared). All 36 generated block definitions were also created, updated and removed inside React 18 without errors. This has not yet been run in ODC itself.
+- **Verified in Chromium with SGDS 3.34.0:** the blocks' components look the same with this theme as with SGDS's own `day.css` (1,273 elements compared; 8 differ only in the page font and text colour they inherit, which this theme sets to the SGDS ones). All 36 generated block definitions were also created, updated and removed inside React 18 without errors. This has not yet been run in ODC itself.
 - **Links reload the page.** Block links are ordinary `<a>` links, not ODC's in-app navigation.
 - **Previews.** Open `blocks/demo.html`, `forms/demo.html` and `layout/demo.html` in a browser.
 - **Not wrapped:** `sgds-appnav` and the profile menus in `sgds-mainnav`.
