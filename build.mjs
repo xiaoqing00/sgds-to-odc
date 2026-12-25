@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { writeCatalogue } from "./blocks/catalogue.mjs";
 
 const require = createRequire(import.meta.url);
 const PKG_DIR = path.resolve("node_modules/@govtechsg/sgds-web-component");
@@ -243,8 +244,8 @@ const files = {
   "sgds-reboot.css": banner("SGDS reboot (OPTIONAL — may restyle OutSystems UI; kept in @layer base so OSUI wins)") + `@layer base {\n${reboot}}\n`,
 };
 files["sgds-odc.css"] =
-  banner("SGDS all-in-one: tokens + grid + utilities + fouc") +
-  [files["sgds-tokens.css"], files["sgds-grid.css"], files["sgds-utilities.css"], files["sgds-fouc.css"]].join("\n");
+  banner("SGDS all-in-one: tokens + grid + utilities + fouc + page layout") +
+  [files["sgds-tokens.css"], files["sgds-grid.css"], files["sgds-utilities.css"], files["sgds-fouc.css"], fs.readFileSync(path.resolve("layout/sgds-layout.css"), "utf8")].join("\n");
 
 for (const [name, rel] of Object.entries(variants)) {
   const css = fs.readFileSync(path.join(PKG_DIR, "themes", rel), "utf8");
@@ -259,10 +260,19 @@ for (const [name, css] of Object.entries(files)) {
 }
 // Web components JS (needed only if you use <sgds-*> elements, not for CSS)
 fs.copyFileSync(path.join(PKG_DIR, "index.umd.min.js"), path.join(DIST, "sgds-web-components.umd.min.js"));
+// Our helpers in one file, so ODC needs only two scripts. Order matters:
+// blocks use the link handling in layout.
+fs.writeFileSync(
+  path.join(DIST, "sgds-odc.js"),
+  ["layout/sgds-layout.js", "forms/sgds-forms.js", "blocks/sgds-blocks.js"].map(f => fs.readFileSync(path.resolve(f), "utf8").trim()).join("\n\n") + "\n"
+);
+fs.copyFileSync(path.join(PKG_DIR, "LICENSE.txt"), path.join(DIST, "SGDS-LICENSE.txt"));
 fs.writeFileSync(path.join(DIST, "utility-class-list.txt"), classList.join("\n") + "\n");
+
+const blockCount = writeCatalogue(DIST, PKG_VERSION);
 
 for (const f of fs.readdirSync(DIST, { recursive: true })) {
   const p = path.join(DIST, f);
   if (fs.statSync(p).isFile()) console.log(`${(fs.statSync(p).size / 1024).toFixed(1).padStart(8)} KB  dist/${f}`);
 }
-console.log(`\n${classList.length} utility candidates generated`);
+console.log(`\n${classList.length} utility candidates and ${blockCount} block specs generated`);

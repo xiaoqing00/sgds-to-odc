@@ -1,0 +1,4209 @@
+{
+ "sgdsVersion": "3.34.0",
+ "theme": [
+  "sgds-odc.css"
+ ],
+ "scripts": [
+  "sgds-web-components.umd.min.js",
+  "sgds-odc.js"
+ ],
+ "rules": [
+  "Every block, structure, client action and the theme is Public",
+  "Every block lists both scripts as Required Scripts, in this order",
+  "Render runs one JSON Serialize node per entry in serializeNodes (JSONSerialize() is not available in expressions), then one JavaScript node with jsInputs as its inputs and renderJs as its code",
+  "Destroy is one JavaScript node with RootId = Root.Id",
+  "All event inputs are Text"
+ ],
+ "structures": [
+  {
+   "name": "SGDS_Item",
+   "description": "One entry in any list: menu item, option, step, tab, link",
+   "attributes": [
+    [
+     "Label",
+     "Text"
+    ],
+    [
+     "Value",
+     "Text"
+    ],
+    [
+     "Url",
+     "Text"
+    ],
+    [
+     "Icon",
+     "Text"
+    ],
+    [
+     "Group",
+     "Text"
+    ],
+    [
+     "Description",
+     "Text"
+    ],
+    [
+     "ImageUrl",
+     "Text"
+    ],
+    [
+     "Tone",
+     "Text"
+    ],
+    [
+     "IsDisabled",
+     "Boolean"
+    ],
+    [
+     "IsNewTab",
+     "Boolean"
+    ]
+   ]
+  },
+  {
+   "name": "SGDS_Column",
+   "description": "One table column. Type is text, badge or link. ToneKey and UrlKey name the row attribute that holds the badge colour or link address",
+   "attributes": [
+    [
+     "Key",
+     "Text"
+    ],
+    [
+     "Label",
+     "Text"
+    ],
+    [
+     "Type",
+     "Text"
+    ],
+    [
+     "Align",
+     "Text"
+    ],
+    [
+     "Width",
+     "Text"
+    ],
+    [
+     "ToneKey",
+     "Text"
+    ],
+    [
+     "UrlKey",
+     "Text"
+    ],
+    [
+     "IsSortable",
+     "Boolean"
+    ]
+   ]
+  },
+  {
+   "name": "SGDS_MenuItem",
+   "description": "Main navigation entry. Items with the same Group become one dropdown",
+   "attributes": [
+    [
+     "Label",
+     "Text"
+    ],
+    [
+     "Url",
+     "Text"
+    ],
+    [
+     "Group",
+     "Text"
+    ]
+   ]
+  },
+  {
+   "name": "SGDS_FooterLink",
+   "description": "Footer link, grouped by Column",
+   "attributes": [
+    [
+     "Column",
+     "Text"
+    ],
+    [
+     "Label",
+     "Text"
+    ],
+    [
+     "Url",
+     "Text"
+    ]
+   ]
+  },
+  {
+   "name": "SGDS_File",
+   "description": "Chosen file; read OnFilesChange with JSONDeserialize to a list of this",
+   "attributes": [
+    [
+     "Name",
+     "Text"
+    ],
+    [
+     "ContentType",
+     "Text"
+    ],
+    [
+     "Size",
+     "Decimal"
+    ],
+    [
+     "Base64",
+     "Text"
+    ]
+   ]
+  }
+ ],
+ "clientActions": [
+  {
+   "name": "SGDS_ValidateForm",
+   "description": "Checks every SGDS_Field inside a Container, shows the messages and moves focus to the first problem. ODC's Form.Valid does not include fields inside blocks, so call this when the user submits.",
+   "inputs": [
+    [
+     "ContainerId",
+     "Text",
+     "Id of the Container or Form around the fields. Empty = whole page"
+    ]
+   ],
+   "outputs": [
+    [
+     "IsValid",
+     "Boolean"
+    ],
+    [
+     "ErrorCount",
+     "Integer"
+    ],
+    [
+     "FirstError",
+     "Text"
+    ]
+   ],
+   "js": "var r = SGDSForms.validate($parameters.ContainerId);\n$parameters.IsValid = r.IsValid;\n$parameters.ErrorCount = r.ErrorCount;\n$parameters.FirstError = r.FirstError;"
+  },
+  {
+   "name": "SGDS_ResetForm",
+   "description": "Puts every SGDS_Field inside a Container back to its first value.",
+   "inputs": [
+    [
+     "ContainerId",
+     "Text",
+     "Id of the Container or Form"
+    ]
+   ],
+   "outputs": [],
+   "js": "SGDSForms.reset($parameters.ContainerId);"
+  },
+  {
+   "name": "SGDS_ShowToast",
+   "description": "Shows a short message that disappears by itself.",
+   "inputs": [
+    [
+     "Title",
+     "Text",
+     "Heading"
+    ],
+    [
+     "Message",
+     "Text",
+     "Text"
+    ],
+    [
+     "Variant",
+     "Text",
+     "info, success, danger, warning or neutral"
+    ],
+    [
+     "Seconds",
+     "Decimal",
+     "Default 5. 0 = stays until closed"
+    ],
+    [
+     "Position",
+     "Text",
+     "top-end, top-center, bottom-start, bottom-center or bottom-end"
+    ]
+   ],
+   "outputs": [],
+   "js": "SGDSBlocks.toast({\n  Title: $parameters.Title,\n  Message: $parameters.Message,\n  Variant: $parameters.Variant,\n  Seconds: $parameters.Seconds,\n  Position: $parameters.Position\n});"
+  },
+  {
+   "name": "SGDS_SetNightMode",
+   "description": "Turns night colours on or off and remembers the choice in this browser.",
+   "inputs": [
+    [
+     "IsNight",
+     "Boolean",
+     "True = night"
+    ]
+   ],
+   "outputs": [],
+   "js": "SGDSLayout.setNightMode($parameters.IsNight);"
+  }
+ ],
+ "blocks": [
+  {
+   "name": "SGDS_Layout",
+   "summary": "Page frame: skip link, masthead, main navigation, page areas and footer.",
+   "inputs": [
+    {
+     "name": "AppName",
+     "type": "Text",
+     "default": "",
+     "description": "Service name, shown when there is no logo"
+    },
+    {
+     "name": "HomeUrl",
+     "type": "Text",
+     "default": "./",
+     "description": "Address of the logo link"
+    },
+    {
+     "name": "LogoUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Logo picture"
+    },
+    {
+     "name": "LogoAlt",
+     "type": "Text",
+     "default": "",
+     "description": "Logo text for screen readers"
+    },
+    {
+     "name": "MenuItems",
+     "type": "SGDS_MenuItem List",
+     "default": "",
+     "description": "Main navigation"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "default": "",
+     "description": "Label or Url of this page"
+    },
+    {
+     "name": "ActionLabel",
+     "type": "Text",
+     "default": "",
+     "description": "Button at the right, for example Log in"
+    },
+    {
+     "name": "ActionUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Button address. Empty = OnActionClick fires"
+    },
+    {
+     "name": "ActionVariant",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary or outline"
+    },
+    {
+     "name": "Fluid",
+     "type": "Boolean",
+     "default": false,
+     "description": "Header uses the full width"
+    },
+    {
+     "name": "FooterTitle",
+     "type": "Text",
+     "default": "",
+     "description": "Footer title"
+    },
+    {
+     "name": "FooterDescription",
+     "type": "Text",
+     "default": "",
+     "description": "Footer text"
+    },
+    {
+     "name": "FooterLinks",
+     "type": "SGDS_FooterLink List",
+     "default": "",
+     "description": "Footer link columns"
+    },
+    {
+     "name": "ContactUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Contact link"
+    },
+    {
+     "name": "FeedbackUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Feedback link"
+    },
+    {
+     "name": "PrivacyUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Privacy statement link"
+    },
+    {
+     "name": "TermsUrl",
+     "type": "Text",
+     "default": "#",
+     "description": "Terms of use link"
+    },
+    {
+     "name": "FaqUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Optional FAQ link"
+    },
+    {
+     "name": "SitemapUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Optional sitemap link"
+    },
+    {
+     "name": "CopyrightLiner",
+     "type": "Text",
+     "default": "Government of Singapore",
+     "description": "Copyright owner"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnActionClick",
+     "input": "",
+     "description": "The header button was clicked and ActionUrl is empty"
+    }
+   ],
+   "placeholders": [
+    "Breadcrumbs",
+    "Title",
+    "Actions",
+    "MainContent"
+   ],
+   "category": "Layout",
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "class": "sgds-layout",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "SkipHost",
+      "class": "",
+      "children": []
+     },
+     {
+      "widget": "Container",
+      "name": "HeaderHost",
+      "class": "sgds-layout__header",
+      "attributes": {
+       "role": "banner"
+      },
+      "children": []
+     },
+     {
+      "widget": "Container",
+      "name": "MainArea",
+      "class": "sgds-layout__main",
+      "attributes": {
+       "role": "main"
+      },
+      "children": [
+       {
+        "widget": "Container",
+        "name": "",
+        "class": "sgds-container",
+        "children": [
+         {
+          "widget": "Container",
+          "name": "",
+          "class": "sgds-layout__breadcrumbs",
+          "children": [
+           {
+            "widget": "Placeholder",
+            "name": "Breadcrumbs"
+           }
+          ]
+         },
+         {
+          "widget": "Container",
+          "name": "",
+          "class": "sgds-layout__title-row",
+          "children": [
+           {
+            "widget": "Container",
+            "name": "",
+            "class": "sgds-layout__title",
+            "children": [
+             {
+              "widget": "Placeholder",
+              "name": "Title"
+             }
+            ]
+           },
+           {
+            "widget": "Container",
+            "name": "",
+            "class": "sgds-layout__actions",
+            "children": [
+             {
+              "widget": "Placeholder",
+              "name": "Actions"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "widget": "Placeholder",
+          "name": "MainContent"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "FooterHost",
+      "class": "sgds-layout__footer",
+      "attributes": {
+       "role": "contentinfo"
+      },
+      "children": []
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "SkipHostId",
+     "type": "Text",
+     "value": "SkipHost.Id"
+    },
+    {
+     "name": "HeaderId",
+     "type": "Text",
+     "value": "HeaderHost.Id"
+    },
+    {
+     "name": "MainId",
+     "type": "Text",
+     "value": "MainArea.Id"
+    },
+    {
+     "name": "FooterId",
+     "type": "Text",
+     "value": "FooterHost.Id"
+    },
+    {
+     "name": "AppName",
+     "type": "Text",
+     "value": "AppName"
+    },
+    {
+     "name": "HomeUrl",
+     "type": "Text",
+     "value": "HomeUrl"
+    },
+    {
+     "name": "LogoUrl",
+     "type": "Text",
+     "value": "LogoUrl"
+    },
+    {
+     "name": "LogoAlt",
+     "type": "Text",
+     "value": "LogoAlt"
+    },
+    {
+     "name": "MenuItemsJSON",
+     "type": "Text",
+     "value": "SerializeMenuItems.JSON"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "value": "ActiveItem"
+    },
+    {
+     "name": "ActionLabel",
+     "type": "Text",
+     "value": "ActionLabel"
+    },
+    {
+     "name": "ActionUrl",
+     "type": "Text",
+     "value": "ActionUrl"
+    },
+    {
+     "name": "ActionVariant",
+     "type": "Text",
+     "value": "ActionVariant"
+    },
+    {
+     "name": "Fluid",
+     "type": "Boolean",
+     "value": "Fluid"
+    },
+    {
+     "name": "FooterTitle",
+     "type": "Text",
+     "value": "FooterTitle"
+    },
+    {
+     "name": "FooterDescription",
+     "type": "Text",
+     "value": "FooterDescription"
+    },
+    {
+     "name": "FooterLinksJSON",
+     "type": "Text",
+     "value": "SerializeFooterLinks.JSON"
+    },
+    {
+     "name": "ContactUrl",
+     "type": "Text",
+     "value": "ContactUrl"
+    },
+    {
+     "name": "FeedbackUrl",
+     "type": "Text",
+     "value": "FeedbackUrl"
+    },
+    {
+     "name": "PrivacyUrl",
+     "type": "Text",
+     "value": "PrivacyUrl"
+    },
+    {
+     "name": "TermsUrl",
+     "type": "Text",
+     "value": "TermsUrl"
+    },
+    {
+     "name": "FaqUrl",
+     "type": "Text",
+     "value": "FaqUrl"
+    },
+    {
+     "name": "SitemapUrl",
+     "type": "Text",
+     "value": "SitemapUrl"
+    },
+    {
+     "name": "CopyrightLiner",
+     "type": "Text",
+     "value": "CopyrightLiner"
+    }
+   ],
+   "renderJs": "SGDSLayout.renderSkipLink($parameters.SkipHostId, $parameters.MainId);\nSGDSLayout.renderHeader($parameters.HeaderId, {\n  AppName: $parameters.AppName,\n  HomeUrl: $parameters.HomeUrl,\n  LogoUrl: $parameters.LogoUrl,\n  LogoAlt: $parameters.LogoAlt,\n  MenuItems: $parameters.MenuItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  ActionLabel: $parameters.ActionLabel,\n  ActionUrl: $parameters.ActionUrl,\n  ActionVariant: $parameters.ActionVariant,\n  Fluid: $parameters.Fluid,\n  onAction: function () { $actions.TriggerActionClick(); }\n});\nSGDSLayout.renderFooter($parameters.FooterId, {\n  Title: $parameters.FooterTitle,\n  Description: $parameters.FooterDescription,\n  Links: $parameters.FooterLinksJSON,\n  ContactUrl: $parameters.ContactUrl,\n  FeedbackUrl: $parameters.FeedbackUrl,\n  FaqUrl: $parameters.FaqUrl,\n  SitemapUrl: $parameters.SitemapUrl,\n  PrivacyUrl: $parameters.PrivacyUrl,\n  TermsUrl: $parameters.TermsUrl,\n  CopyrightLiner: $parameters.CopyrightLiner\n});",
+   "destroyJs": "",
+   "serializeNodes": [
+    {
+     "name": "SerializeMenuItems",
+     "input": "MenuItems",
+     "output": "SerializeMenuItems.JSON"
+    },
+    {
+     "name": "SerializeFooterLinks",
+     "input": "FooterLinks",
+     "output": "SerializeFooterLinks.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerActionClick",
+     "input": "",
+     "does": "Trigger Event OnActionClick"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Field",
+   "summary": "Every form control. Type is text, email, password, tel, url, number, textarea, select, combobox, radio, checkboxgroup, checkbox, switch, date, daterange, quantity, otp or file.",
+   "inputs": [
+    {
+     "name": "Type",
+     "type": "Text",
+     "default": "text",
+     "description": "Which control to show"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "",
+     "description": "Field label"
+    },
+    {
+     "name": "Value",
+     "type": "Text",
+     "default": "",
+     "description": "Current value. See the value formats above"
+    },
+    {
+     "name": "HintText",
+     "type": "Text",
+     "default": "",
+     "description": "Help under the label"
+    },
+    {
+     "name": "Placeholder",
+     "type": "Text",
+     "default": "",
+     "description": "Placeholder for text fields and selects"
+    },
+    {
+     "name": "Options",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label and Value, for select, combobox, radio and checkboxgroup"
+    },
+    {
+     "name": "IsRequired",
+     "type": "Boolean",
+     "default": false,
+     "description": "An answer is needed"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "default": false,
+     "description": "Disable the field"
+    },
+    {
+     "name": "IsReadOnly",
+     "type": "Boolean",
+     "default": false,
+     "description": "Text fields and quantity: show but do not allow edits"
+    },
+    {
+     "name": "IsMultiple",
+     "type": "Boolean",
+     "default": false,
+     "description": "Combobox and file: allow more than one"
+    },
+    {
+     "name": "Min",
+     "type": "Text",
+     "default": "",
+     "description": "Lowest number, or earliest date as yyyy-mm-dd"
+    },
+    {
+     "name": "Max",
+     "type": "Text",
+     "default": "",
+     "description": "Highest number, or latest date as yyyy-mm-dd"
+    },
+    {
+     "name": "Step",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Step for number and quantity"
+    },
+    {
+     "name": "MinLength",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Fewest characters"
+    },
+    {
+     "name": "MaxLength",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Most characters; for otp, the number of digits"
+    },
+    {
+     "name": "Rows",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Textarea height in lines"
+    },
+    {
+     "name": "Pattern",
+     "type": "Text",
+     "default": "",
+     "description": "Regular expression the whole value must match"
+    },
+    {
+     "name": "PatternMessage",
+     "type": "Text",
+     "default": "",
+     "description": "Message when Pattern does not match"
+    },
+    {
+     "name": "RequiredMessage",
+     "type": "Text",
+     "default": "",
+     "description": "Message when the field is empty"
+    },
+    {
+     "name": "ErrorMessage",
+     "type": "Text",
+     "default": "",
+     "description": "Error from the server. Shows until the user edits the field"
+    },
+    {
+     "name": "Accept",
+     "type": "Text",
+     "default": "",
+     "description": "File types, for example .pdf,.docx"
+    },
+    {
+     "name": "MaxFileMB",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Largest file in MB"
+    },
+    {
+     "name": "Autocomplete",
+     "type": "Text",
+     "default": "",
+     "description": "Browser autofill hint, for example email"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "lg",
+     "description": "lg or md"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnChange",
+     "input": "Value",
+     "description": "The new value"
+    },
+    {
+     "name": "OnBlur",
+     "input": "",
+     "description": "The user left the field"
+    },
+    {
+     "name": "OnFilesChange",
+     "input": "FilesJSON",
+     "description": "Chosen files; JSONDeserialize to an SGDS_File List"
+    }
+   ],
+   "placeholders": [],
+   "category": "Forms",
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Type",
+     "type": "Text",
+     "value": "Type"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "Value",
+     "type": "Text",
+     "value": "Value"
+    },
+    {
+     "name": "HintText",
+     "type": "Text",
+     "value": "HintText"
+    },
+    {
+     "name": "Placeholder",
+     "type": "Text",
+     "value": "Placeholder"
+    },
+    {
+     "name": "OptionsJSON",
+     "type": "Text",
+     "value": "SerializeOptions.JSON"
+    },
+    {
+     "name": "IsRequired",
+     "type": "Boolean",
+     "value": "IsRequired"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "value": "IsDisabled"
+    },
+    {
+     "name": "IsReadOnly",
+     "type": "Boolean",
+     "value": "IsReadOnly"
+    },
+    {
+     "name": "IsMultiple",
+     "type": "Boolean",
+     "value": "IsMultiple"
+    },
+    {
+     "name": "Min",
+     "type": "Text",
+     "value": "Min"
+    },
+    {
+     "name": "Max",
+     "type": "Text",
+     "value": "Max"
+    },
+    {
+     "name": "Step",
+     "type": "Decimal",
+     "value": "Step"
+    },
+    {
+     "name": "MinLength",
+     "type": "Decimal",
+     "value": "MinLength"
+    },
+    {
+     "name": "MaxLength",
+     "type": "Decimal",
+     "value": "MaxLength"
+    },
+    {
+     "name": "Rows",
+     "type": "Decimal",
+     "value": "Rows"
+    },
+    {
+     "name": "Pattern",
+     "type": "Text",
+     "value": "Pattern"
+    },
+    {
+     "name": "PatternMessage",
+     "type": "Text",
+     "value": "PatternMessage"
+    },
+    {
+     "name": "RequiredMessage",
+     "type": "Text",
+     "value": "RequiredMessage"
+    },
+    {
+     "name": "ErrorMessage",
+     "type": "Text",
+     "value": "ErrorMessage"
+    },
+    {
+     "name": "Accept",
+     "type": "Text",
+     "value": "Accept"
+    },
+    {
+     "name": "MaxFileMB",
+     "type": "Decimal",
+     "value": "MaxFileMB"
+    },
+    {
+     "name": "Autocomplete",
+     "type": "Text",
+     "value": "Autocomplete"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    }
+   ],
+   "renderJs": "SGDSForms.render($parameters.RootId, {\n  Type: $parameters.Type,\n  Label: $parameters.Label,\n  Value: $parameters.Value,\n  HintText: $parameters.HintText,\n  Placeholder: $parameters.Placeholder,\n  Options: $parameters.OptionsJSON,\n  IsRequired: $parameters.IsRequired,\n  IsDisabled: $parameters.IsDisabled,\n  IsReadOnly: $parameters.IsReadOnly,\n  IsMultiple: $parameters.IsMultiple,\n  Min: $parameters.Min,\n  Max: $parameters.Max,\n  Step: $parameters.Step,\n  MinLength: $parameters.MinLength,\n  MaxLength: $parameters.MaxLength,\n  Rows: $parameters.Rows,\n  Pattern: $parameters.Pattern,\n  PatternMessage: $parameters.PatternMessage,\n  RequiredMessage: $parameters.RequiredMessage,\n  ErrorMessage: $parameters.ErrorMessage,\n  Accept: $parameters.Accept,\n  MaxFileMB: $parameters.MaxFileMB,\n  Autocomplete: $parameters.Autocomplete,\n  Size: $parameters.Size\n}, {\n  onChange: function (value) { $actions.TriggerChange(value); },\n  onBlur: function () { $actions.TriggerBlur(); },\n  onFiles: function (value) { $actions.TriggerFilesChange(value); }\n});",
+   "destroyJs": "SGDSForms.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeOptions",
+     "input": "Options",
+     "output": "SerializeOptions.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerChange",
+     "input": "NewValue",
+     "does": "Trigger Event OnChange with Value = NewValue"
+    },
+    {
+     "name": "TriggerBlur",
+     "input": "",
+     "does": "Trigger Event OnBlur"
+    },
+    {
+     "name": "TriggerFilesChange",
+     "input": "NewFilesJSON",
+     "does": "Trigger Event OnFilesChange with FilesJSON = NewFilesJSON"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Button",
+   "category": "Actions",
+   "summary": "Button, or a link that looks like a button when Url is set.",
+   "inputs": [
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "",
+     "description": "Button text"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary, outline, ghost or danger"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "default": "brand",
+     "description": "brand, danger, fixed-light or neutral"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "xs, sm, md or lg"
+    },
+    {
+     "name": "IconLeft",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name before the text"
+    },
+    {
+     "name": "IconRight",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name after the text"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "default": "",
+     "description": "Opens this address when set; otherwise Click fires"
+    },
+    {
+     "name": "IsNewTab",
+     "type": "Boolean",
+     "default": false,
+     "description": "Open Url in a new tab"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "default": false,
+     "description": "Disable the button"
+    },
+    {
+     "name": "IsLoading",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show a spinner"
+    },
+    {
+     "name": "IsFullWidth",
+     "type": "Boolean",
+     "default": false,
+     "description": "Fill the available width"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "default": "",
+     "description": "Screen reader name, if different from Label"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClick",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "value": "Tone"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "IconLeft",
+     "type": "Text",
+     "value": "IconLeft"
+    },
+    {
+     "name": "IconRight",
+     "type": "Text",
+     "value": "IconRight"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "value": "Url"
+    },
+    {
+     "name": "IsNewTab",
+     "type": "Boolean",
+     "value": "IsNewTab"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "value": "IsDisabled"
+    },
+    {
+     "name": "IsLoading",
+     "type": "Boolean",
+     "value": "IsLoading"
+    },
+    {
+     "name": "IsFullWidth",
+     "type": "Boolean",
+     "value": "IsFullWidth"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "value": "AriaLabel"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"button\", {\n  Label: $parameters.Label,\n  Variant: $parameters.Variant,\n  Tone: $parameters.Tone,\n  Size: $parameters.Size,\n  IconLeft: $parameters.IconLeft,\n  IconRight: $parameters.IconRight,\n  Url: $parameters.Url,\n  IsNewTab: $parameters.IsNewTab,\n  IsDisabled: $parameters.IsDisabled,\n  IsLoading: $parameters.IsLoading,\n  IsFullWidth: $parameters.IsFullWidth,\n  AriaLabel: $parameters.AriaLabel\n}, {\n  Click: function () { $actions.TriggerClick(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerClick",
+     "input": "",
+     "does": "Trigger Event OnClick"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_IconButton",
+   "category": "Actions",
+   "summary": "Button that shows only an icon.",
+   "inputs": [
+    {
+     "name": "Icon",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "default": "",
+     "description": "Required: what the button does, for screen readers"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary, outline, ghost or danger"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "default": "brand",
+     "description": "brand, danger, fixed-light or neutral"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "xs, sm, md or lg"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "default": "",
+     "description": "Opens this address when set"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "default": false,
+     "description": "Disable the button"
+    },
+    {
+     "name": "IsLoading",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show a spinner"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClick",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "value": "Icon"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "value": "AriaLabel"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "value": "Tone"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "value": "Url"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "value": "IsDisabled"
+    },
+    {
+     "name": "IsLoading",
+     "type": "Boolean",
+     "value": "IsLoading"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"iconbutton\", {\n  Icon: $parameters.Icon,\n  AriaLabel: $parameters.AriaLabel,\n  Variant: $parameters.Variant,\n  Tone: $parameters.Tone,\n  Size: $parameters.Size,\n  Url: $parameters.Url,\n  IsDisabled: $parameters.IsDisabled,\n  IsLoading: $parameters.IsLoading\n}, {\n  Click: function () { $actions.TriggerClick(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerClick",
+     "input": "",
+     "does": "Trigger Event OnClick"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Link",
+   "category": "Actions",
+   "summary": "Text link.",
+   "inputs": [
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "",
+     "description": "Link text"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "default": "",
+     "description": "Address, or a screen name"
+    },
+    {
+     "name": "IsNewTab",
+     "type": "Boolean",
+     "default": false,
+     "description": "Open in a new tab"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "xs, sm, md or lg"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary, danger, neutral, fixed-light or fixed-dark"
+    },
+    {
+     "name": "IconRight",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name after the text"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "default": false,
+     "description": "Disable the link"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "value": "Url"
+    },
+    {
+     "name": "IsNewTab",
+     "type": "Boolean",
+     "value": "IsNewTab"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "value": "Tone"
+    },
+    {
+     "name": "IconRight",
+     "type": "Text",
+     "value": "IconRight"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "value": "IsDisabled"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"link\", {\n  Label: $parameters.Label,\n  Url: $parameters.Url,\n  IsNewTab: $parameters.IsNewTab,\n  Size: $parameters.Size,\n  Tone: $parameters.Tone,\n  IconRight: $parameters.IconRight,\n  IsDisabled: $parameters.IsDisabled\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Dropdown",
+   "category": "Actions",
+   "summary": "Button that opens a menu.",
+   "inputs": [
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "",
+     "description": "Button text"
+    },
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Menu items. With Url they are links; otherwise Select fires"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "outline",
+     "description": "Button variant: primary, outline or ghost"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "Button size"
+    },
+    {
+     "name": "IsAlignedRight",
+     "type": "Boolean",
+     "default": false,
+     "description": "Line the menu up with the button's right edge"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "default": false,
+     "description": "Disable the menu"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnSelect",
+     "input": "Value",
+     "description": "Value of the chosen item"
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "IsAlignedRight",
+     "type": "Boolean",
+     "value": "IsAlignedRight"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "value": "IsDisabled"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"dropdown\", {\n  Label: $parameters.Label,\n  Items: $parameters.ItemsJSON,\n  Variant: $parameters.Variant,\n  Size: $parameters.Size,\n  IsAlignedRight: $parameters.IsAlignedRight,\n  IsDisabled: $parameters.IsDisabled\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerSelect",
+     "input": "NewValue",
+     "does": "Trigger Event OnSelect with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_OverflowMenu",
+   "category": "Actions",
+   "summary": "Three-dot menu for extra actions.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Menu items"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "sm or md"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnSelect",
+     "input": "Value",
+     "description": "Value of the chosen item"
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"overflowmenu\", {\n  Items: $parameters.ItemsJSON,\n  Size: $parameters.Size\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerSelect",
+     "input": "NewValue",
+     "does": "Trigger Event OnSelect with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Icon",
+   "category": "Display",
+   "summary": "SGDS icon.",
+   "inputs": [
+    {
+     "name": "Icon",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "lg",
+     "description": "xs, sm, md, lg, xl, 2-xl or 3-xl"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "default": "",
+     "description": "Meaning of the icon; leave empty if decorative"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "value": "Icon"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "value": "AriaLabel"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"icon\", {\n  Icon: $parameters.Icon,\n  Size: $parameters.Size,\n  AriaLabel: $parameters.AriaLabel\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Badge",
+   "category": "Display",
+   "summary": "Short status label.",
+   "inputs": [
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "",
+     "description": "Badge text"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary, accent, success, danger, warning, cyan, purple, neutral or white"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "default": false,
+     "description": "Light, outlined style"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name"
+    },
+    {
+     "name": "IsDismissible",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show a close button"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClose",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "value": "IsOutlined"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "value": "Icon"
+    },
+    {
+     "name": "IsDismissible",
+     "type": "Boolean",
+     "value": "IsDismissible"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"badge\", {\n  Label: $parameters.Label,\n  Variant: $parameters.Variant,\n  IsOutlined: $parameters.IsOutlined,\n  Icon: $parameters.Icon,\n  IsDismissible: $parameters.IsDismissible\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerClose",
+     "input": "",
+     "does": "Trigger Event OnClose"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_StatusDot",
+   "category": "Display",
+   "summary": "Coloured dot. Always show a text label beside it.",
+   "inputs": [
+    {
+     "name": "Tone",
+     "type": "Text",
+     "default": "accent",
+     "description": "danger, success, neutral, warning or accent"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "default": "",
+     "description": "Icon to show instead of a dot; use a name ending in -fill"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "value": "Tone"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "value": "Icon"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"statusdot\", {\n  Tone: $parameters.Tone,\n  Icon: $parameters.Icon\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Avatar",
+   "category": "Display",
+   "summary": "Picture, initials or default icon for a person.",
+   "inputs": [
+    {
+     "name": "Name",
+     "type": "Text",
+     "default": "",
+     "description": "Person's name: shown as a tooltip and used as the image text"
+    },
+    {
+     "name": "Initials",
+     "type": "Text",
+     "default": "",
+     "description": "Up to 2 letters"
+    },
+    {
+     "name": "ImageUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Picture address"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "2-xs, xs, sm, md or lg"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "default": "white",
+     "description": "blue, green, red, yellow, purple, cyan, white or black"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "default": false,
+     "description": "Add an outline"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "default": "",
+     "description": "Opens this address when clicked"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Name",
+     "type": "Text",
+     "value": "Name"
+    },
+    {
+     "name": "Initials",
+     "type": "Text",
+     "value": "Initials"
+    },
+    {
+     "name": "ImageUrl",
+     "type": "Text",
+     "value": "ImageUrl"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "value": "Tone"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "value": "IsOutlined"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "value": "Url"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"avatar\", {\n  Name: $parameters.Name,\n  Initials: $parameters.Initials,\n  ImageUrl: $parameters.ImageUrl,\n  Size: $parameters.Size,\n  Tone: $parameters.Tone,\n  IsOutlined: $parameters.IsOutlined,\n  Url: $parameters.Url\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_AvatarGroup",
+   "category": "Display",
+   "summary": "Overlapping avatars.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label = name, Value = initials, ImageUrl = picture, Tone = colour"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "default": true,
+     "description": "Add an outline"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "value": "IsOutlined"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"avatargroup\", {\n  Items: $parameters.ItemsJSON,\n  IsOutlined: $parameters.IsOutlined\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Divider",
+   "category": "Display",
+   "summary": "Line between sections.",
+   "inputs": [
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "default": "horizontal",
+     "description": "horizontal or vertical"
+    },
+    {
+     "name": "Thickness",
+     "type": "Text",
+     "default": "thin",
+     "description": "thin, thick or thicker"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "value": "Orientation"
+    },
+    {
+     "name": "Thickness",
+     "type": "Text",
+     "value": "Thickness"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"divider\", {\n  Orientation: $parameters.Orientation,\n  Thickness: $parameters.Thickness\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_DescriptionList",
+   "category": "Display",
+   "summary": "Labels with their values, for summaries.",
+   "inputs": [
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Heading"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "default": "",
+     "description": "Text under the heading"
+    },
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label, and Description for the value. Url makes the value a link"
+    },
+    {
+     "name": "IsStacked",
+     "type": "Boolean",
+     "default": false,
+     "description": "Put the label above the value"
+    },
+    {
+     "name": "IsBordered",
+     "type": "Boolean",
+     "default": false,
+     "description": "Add borders"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "value": "Description"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "IsStacked",
+     "type": "Boolean",
+     "value": "IsStacked"
+    },
+    {
+     "name": "IsBordered",
+     "type": "Boolean",
+     "value": "IsBordered"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"descriptionlist\", {\n  Title: $parameters.Title,\n  Description: $parameters.Description,\n  Items: $parameters.ItemsJSON,\n  IsStacked: $parameters.IsStacked,\n  IsBordered: $parameters.IsBordered\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_IconList",
+   "category": "Display",
+   "summary": "List with an icon beside each line.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label and Icon"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "sm, md or lg"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"iconlist\", {\n  Items: $parameters.ItemsJSON,\n  Size: $parameters.Size\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Table",
+   "category": "Display",
+   "summary": "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
+   "inputs": [
+    {
+     "name": "Columns",
+     "type": "SGDS_Column List",
+     "default": "",
+     "description": "Columns to show"
+    },
+    {
+     "name": "RowsJSON",
+     "type": "Text",
+     "default": "",
+     "description": "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"
+    },
+    {
+     "name": "HasBorder",
+     "type": "Boolean",
+     "default": false,
+     "description": "Add borders"
+    },
+    {
+     "name": "HasHeaderBackground",
+     "type": "Boolean",
+     "default": false,
+     "description": "Shade the header row"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ColumnsJSON",
+     "type": "Text",
+     "value": "SerializeColumns.JSON"
+    },
+    {
+     "name": "RowsJSON",
+     "type": "Text",
+     "value": "RowsJSON"
+    },
+    {
+     "name": "HasBorder",
+     "type": "Boolean",
+     "value": "HasBorder"
+    },
+    {
+     "name": "HasHeaderBackground",
+     "type": "Boolean",
+     "value": "HasHeaderBackground"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"table\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  HasBorder: $parameters.HasBorder,\n  HasHeaderBackground: $parameters.HasHeaderBackground\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeColumns",
+     "input": "Columns",
+     "output": "SerializeColumns.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_DataTable",
+   "category": "Display",
+   "summary": "Table with sorting, pages, row selection and row actions.",
+   "inputs": [
+    {
+     "name": "Columns",
+     "type": "SGDS_Column List",
+     "default": "",
+     "description": "Columns to show"
+    },
+    {
+     "name": "RowsJSON",
+     "type": "Text",
+     "default": "",
+     "description": "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"
+    },
+    {
+     "name": "RowKey",
+     "type": "Text",
+     "default": "Id",
+     "description": "Attribute that identifies a row, for example Id or Grant.Id"
+    },
+    {
+     "name": "RowActions",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Three-dot menu on every row; RowAction fires"
+    },
+    {
+     "name": "IsSelectable",
+     "type": "Boolean",
+     "default": false,
+     "description": "Add checkboxes"
+    },
+    {
+     "name": "PageSize",
+     "type": "Decimal",
+     "default": 10,
+     "description": "Rows per page"
+    },
+    {
+     "name": "IsServerSide",
+     "type": "Boolean",
+     "default": false,
+     "description": "True when you fetch one page at a time: handle PageChange and Sort"
+    },
+    {
+     "name": "TotalCount",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Total rows; needed when IsServerSide"
+    },
+    {
+     "name": "CurrentPage",
+     "type": "Decimal",
+     "default": 1,
+     "description": "Page to show"
+    },
+    {
+     "name": "IsLoading",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show placeholder rows"
+    },
+    {
+     "name": "EmptyText",
+     "type": "Text",
+     "default": "No records found",
+     "description": "Shown when there are no rows"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnPageChange",
+     "input": "Value",
+     "description": "New page number"
+    },
+    {
+     "name": "OnSort",
+     "input": "Value",
+     "description": "Key;direction, where direction is ascending, descending or none"
+    },
+    {
+     "name": "OnSelectionChange",
+     "input": "Value",
+     "description": "RowKey values of the ticked rows, separated by ;"
+    },
+    {
+     "name": "OnRowAction",
+     "input": "Value",
+     "description": "RowKey;action value"
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ColumnsJSON",
+     "type": "Text",
+     "value": "SerializeColumns.JSON"
+    },
+    {
+     "name": "RowsJSON",
+     "type": "Text",
+     "value": "RowsJSON"
+    },
+    {
+     "name": "RowKey",
+     "type": "Text",
+     "value": "RowKey"
+    },
+    {
+     "name": "RowActionsJSON",
+     "type": "Text",
+     "value": "SerializeRowActions.JSON"
+    },
+    {
+     "name": "IsSelectable",
+     "type": "Boolean",
+     "value": "IsSelectable"
+    },
+    {
+     "name": "PageSize",
+     "type": "Decimal",
+     "value": "PageSize"
+    },
+    {
+     "name": "IsServerSide",
+     "type": "Boolean",
+     "value": "IsServerSide"
+    },
+    {
+     "name": "TotalCount",
+     "type": "Decimal",
+     "value": "TotalCount"
+    },
+    {
+     "name": "CurrentPage",
+     "type": "Decimal",
+     "value": "CurrentPage"
+    },
+    {
+     "name": "IsLoading",
+     "type": "Boolean",
+     "value": "IsLoading"
+    },
+    {
+     "name": "EmptyText",
+     "type": "Text",
+     "value": "EmptyText"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"datatable\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  RowKey: $parameters.RowKey,\n  RowActions: $parameters.RowActionsJSON,\n  IsSelectable: $parameters.IsSelectable,\n  PageSize: $parameters.PageSize,\n  IsServerSide: $parameters.IsServerSide,\n  TotalCount: $parameters.TotalCount,\n  CurrentPage: $parameters.CurrentPage,\n  IsLoading: $parameters.IsLoading,\n  EmptyText: $parameters.EmptyText\n}, {\n  PageChange: function (value) { $actions.TriggerPageChange(value); },\n  Sort: function (value) { $actions.TriggerSort(value); },\n  SelectionChange: function (value) { $actions.TriggerSelectionChange(value); },\n  RowAction: function (value) { $actions.TriggerRowAction(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeColumns",
+     "input": "Columns",
+     "output": "SerializeColumns.JSON"
+    },
+    {
+     "name": "SerializeRowActions",
+     "input": "RowActions",
+     "output": "SerializeRowActions.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerPageChange",
+     "input": "NewValue",
+     "does": "Trigger Event OnPageChange with Value = NewValue"
+    },
+    {
+     "name": "TriggerSort",
+     "input": "NewValue",
+     "does": "Trigger Event OnSort with Value = NewValue"
+    },
+    {
+     "name": "TriggerSelectionChange",
+     "input": "NewValue",
+     "does": "Trigger Event OnSelectionChange with Value = NewValue"
+    },
+    {
+     "name": "TriggerRowAction",
+     "input": "NewValue",
+     "does": "Trigger Event OnRowAction with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Alert",
+   "category": "Feedback",
+   "summary": "Message inside the page.",
+   "inputs": [
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Heading"
+    },
+    {
+     "name": "Message",
+     "type": "Text",
+     "default": "",
+     "description": "Text; or use the Content placeholder"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "info",
+     "description": "info, success, danger, warning or neutral"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "default": false,
+     "description": "Light, outlined style"
+    },
+    {
+     "name": "IsDismissible",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show a close button"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "default": true,
+     "description": "Show the alert"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClose",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [
+    "Content",
+    "Actions"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "ActionsSlot",
+      "attributes": {
+       "slot": "action"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Actions"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "Message",
+     "type": "Text",
+     "value": "Message"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "IsOutlined",
+     "type": "Boolean",
+     "value": "IsOutlined"
+    },
+    {
+     "name": "IsDismissible",
+     "type": "Boolean",
+     "value": "IsDismissible"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "value": "IsOpen"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"alert\", {\n  Title: $parameters.Title,\n  Message: $parameters.Message,\n  Variant: $parameters.Variant,\n  IsOutlined: $parameters.IsOutlined,\n  IsDismissible: $parameters.IsDismissible,\n  IsOpen: $parameters.IsOpen\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerClose",
+     "input": "",
+     "does": "Trigger Event OnClose"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_SystemBanner",
+   "category": "Feedback",
+   "summary": "Notice for the whole service. Place it between the masthead and the main navigation.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Description = message, Label and Url = link, Icon. More than one item rotates"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "default": true,
+     "description": "Show the banner"
+    },
+    {
+     "name": "IsDismissible",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show a close button"
+    },
+    {
+     "name": "IsFluid",
+     "type": "Boolean",
+     "default": false,
+     "description": "Use the full page width"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClose",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "value": "IsOpen"
+    },
+    {
+     "name": "IsDismissible",
+     "type": "Boolean",
+     "value": "IsDismissible"
+    },
+    {
+     "name": "IsFluid",
+     "type": "Boolean",
+     "value": "IsFluid"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"systembanner\", {\n  Items: $parameters.ItemsJSON,\n  IsOpen: $parameters.IsOpen,\n  IsDismissible: $parameters.IsDismissible,\n  IsFluid: $parameters.IsFluid\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerClose",
+     "input": "",
+     "does": "Trigger Event OnClose"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Spinner",
+   "category": "Feedback",
+   "summary": "Loading indicator.",
+   "inputs": [
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "Loading",
+     "description": "Text beside the spinner"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "xs, sm, md, lg or xl"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "default": "brand",
+     "description": "brand, neutral, inverse, fixed-light or fixed-dark"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "default": "vertical",
+     "description": "horizontal or vertical"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "Tone",
+     "type": "Text",
+     "value": "Tone"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "value": "Orientation"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"spinner\", {\n  Label: $parameters.Label,\n  Size: $parameters.Size,\n  Tone: $parameters.Tone,\n  Orientation: $parameters.Orientation\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_ProgressBar",
+   "category": "Feedback",
+   "summary": "How much is done.",
+   "inputs": [
+    {
+     "name": "Value",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Progress from 0 to 100"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "default": "",
+     "description": "Text inside the bar, for example 60%"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "default": "Progress",
+     "description": "What is progressing, for screen readers"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "primary",
+     "description": "primary or neutral"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Value",
+     "type": "Decimal",
+     "value": "Value"
+    },
+    {
+     "name": "Label",
+     "type": "Text",
+     "value": "Label"
+    },
+    {
+     "name": "AriaLabel",
+     "type": "Text",
+     "value": "AriaLabel"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"progressbar\", {\n  Value: $parameters.Value,\n  Label: $parameters.Label,\n  AriaLabel: $parameters.AriaLabel,\n  Variant: $parameters.Variant\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Skeleton",
+   "category": "Feedback",
+   "summary": "Grey placeholder while content loads.",
+   "inputs": [
+    {
+     "name": "Rows",
+     "type": "Decimal",
+     "default": 1,
+     "description": "Number of lines"
+    },
+    {
+     "name": "Width",
+     "type": "Text",
+     "default": "",
+     "description": "CSS width, for example 200px"
+    },
+    {
+     "name": "Height",
+     "type": "Text",
+     "default": "",
+     "description": "CSS height; empty = 24px for each line"
+    },
+    {
+     "name": "BorderRadius",
+     "type": "Text",
+     "default": "",
+     "description": "CSS corner radius"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Rows",
+     "type": "Decimal",
+     "value": "Rows"
+    },
+    {
+     "name": "Width",
+     "type": "Text",
+     "value": "Width"
+    },
+    {
+     "name": "Height",
+     "type": "Text",
+     "value": "Height"
+    },
+    {
+     "name": "BorderRadius",
+     "type": "Text",
+     "value": "BorderRadius"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"skeleton\", {\n  Rows: $parameters.Rows,\n  Width: $parameters.Width,\n  Height: $parameters.Height,\n  BorderRadius: $parameters.BorderRadius\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Tooltip",
+   "category": "Feedback",
+   "summary": "Short hint for the item in Content, on hover and keyboard focus.",
+   "inputs": [
+    {
+     "name": "Text",
+     "type": "Text",
+     "default": "",
+     "description": "Hint; plain text"
+    },
+    {
+     "name": "Placement",
+     "type": "Text",
+     "default": "top",
+     "description": "top, bottom, left or right"
+    }
+   ],
+   "events": [],
+   "placeholders": [
+    "Content"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Text",
+     "type": "Text",
+     "value": "Text"
+    },
+    {
+     "name": "Placement",
+     "type": "Text",
+     "value": "Placement"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"tooltip\", {\n  Text: $parameters.Text,\n  Placement: $parameters.Placement\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Breadcrumb",
+   "category": "Navigation",
+   "summary": "Path to this page. The last item is the current page.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label and Url, from Home to this page"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"breadcrumb\", {\n  Items: $parameters.ItemsJSON\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Pagination",
+   "category": "Navigation",
+   "summary": "Page numbers for a list.",
+   "inputs": [
+    {
+     "name": "TotalCount",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Total records"
+    },
+    {
+     "name": "PageSize",
+     "type": "Decimal",
+     "default": 10,
+     "description": "Records per page"
+    },
+    {
+     "name": "CurrentPage",
+     "type": "Decimal",
+     "default": 1,
+     "description": "Page to show"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "default",
+     "description": "default, number, button or description"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "sm or md"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnPageChange",
+     "input": "Value",
+     "description": "New page number"
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "TotalCount",
+     "type": "Decimal",
+     "value": "TotalCount"
+    },
+    {
+     "name": "PageSize",
+     "type": "Decimal",
+     "value": "PageSize"
+    },
+    {
+     "name": "CurrentPage",
+     "type": "Decimal",
+     "value": "CurrentPage"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"pagination\", {\n  TotalCount: $parameters.TotalCount,\n  PageSize: $parameters.PageSize,\n  CurrentPage: $parameters.CurrentPage,\n  Variant: $parameters.Variant,\n  Size: $parameters.Size\n}, {\n  PageChange: function (value) { $actions.TriggerPageChange(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerPageChange",
+     "input": "NewValue",
+     "does": "Trigger Event OnPageChange with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Stepper",
+   "category": "Navigation",
+   "summary": "Progress through a form with several steps.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label and Icon for each step"
+    },
+    {
+     "name": "ActiveStep",
+     "type": "Decimal",
+     "default": 0,
+     "description": "Current step; the first step is 0"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "default": "horizontal",
+     "description": "horizontal or vertical"
+    },
+    {
+     "name": "IsClickable",
+     "type": "Boolean",
+     "default": false,
+     "description": "Let people click a step to go to it"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnStepChange",
+     "input": "Value",
+     "description": "New step number; the first step is 0"
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "ActiveStep",
+     "type": "Decimal",
+     "value": "ActiveStep"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "value": "Orientation"
+    },
+    {
+     "name": "IsClickable",
+     "type": "Boolean",
+     "value": "IsClickable"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"stepper\", {\n  Items: $parameters.ItemsJSON,\n  ActiveStep: $parameters.ActiveStep,\n  Orientation: $parameters.Orientation,\n  IsClickable: $parameters.IsClickable\n}, {\n  StepChange: function (value) { $actions.TriggerStepChange(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerStepChange",
+     "input": "NewValue",
+     "does": "Trigger Event OnStepChange with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Sidenav",
+   "category": "Navigation",
+   "summary": "Side menu for the pages in one section.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label and Url. Items with the same Group open under one heading"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "default": "",
+     "description": "Label, Url or Value of this page"
+    },
+    {
+     "name": "IsSticky",
+     "type": "Boolean",
+     "default": false,
+     "description": "Stay in view when scrolling"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "value": "ActiveItem"
+    },
+    {
+     "name": "IsSticky",
+     "type": "Boolean",
+     "value": "IsSticky"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"sidenav\", {\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  IsSticky: $parameters.IsSticky\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Sidebar",
+   "category": "Navigation",
+   "summary": "Main side menu for internal tools and dashboards; can shrink to icons.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "default": "",
+     "description": "Value of this page"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Text at the top of the menu"
+    },
+    {
+     "name": "IsCollapsed",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show icons only"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnSelect",
+     "input": "Value",
+     "description": "Value of the chosen item"
+    }
+   ],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "value": "ActiveItem"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "IsCollapsed",
+     "type": "Boolean",
+     "value": "IsCollapsed"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"sidebar\", {\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  Title: $parameters.Title,\n  IsCollapsed: $parameters.IsCollapsed\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerSelect",
+     "input": "NewValue",
+     "does": "Trigger Event OnSelect with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Subnav",
+   "category": "Navigation",
+   "summary": "Second row of navigation under the main navigation.",
+   "inputs": [
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Section name"
+    },
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label and Url"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "default": "",
+     "description": "Label, Url or Value of this page"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "ActiveItem",
+     "type": "Text",
+     "value": "ActiveItem"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"subnav\", {\n  Title: $parameters.Title,\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_TableOfContents",
+   "category": "Navigation",
+   "summary": "Links to the sections of a long page.",
+   "inputs": [
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "On this page",
+     "description": "Heading"
+    },
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label, and Url such as #overview"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"tableofcontents\", {\n  Title: $parameters.Title,\n  Items: $parameters.ItemsJSON\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Tabs",
+   "category": "Navigation",
+   "summary": "Tabs. Put an If or Switch on the active tab inside Content.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label, Icon and Value (unique name)"
+    },
+    {
+     "name": "ActiveTab",
+     "type": "Text",
+     "default": "",
+     "description": "Value of the open tab"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "underlined",
+     "description": "underlined or solid"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "default": "horizontal",
+     "description": "horizontal or vertical"
+    },
+    {
+     "name": "Density",
+     "type": "Text",
+     "default": "default",
+     "description": "default or compact"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnChange",
+     "input": "Value",
+     "description": "Value of the open tab"
+    }
+   ],
+   "placeholders": [
+    "Content"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "ActiveTab",
+     "type": "Text",
+     "value": "ActiveTab"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "value": "Orientation"
+    },
+    {
+     "name": "Density",
+     "type": "Text",
+     "value": "Density"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"tabs\", {\n  Items: $parameters.ItemsJSON,\n  ActiveTab: $parameters.ActiveTab,\n  Variant: $parameters.Variant,\n  Orientation: $parameters.Orientation,\n  Density: $parameters.Density\n}, {\n  Change: function (value) { $actions.TriggerChange(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [
+    {
+     "name": "TriggerChange",
+     "input": "NewValue",
+     "does": "Trigger Event OnChange with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Card",
+   "category": "Content",
+   "summary": "Card with a title, text and your own content.",
+   "inputs": [
+    {
+     "name": "Type",
+     "type": "Text",
+     "default": "basic",
+     "description": "basic, image, icon or thumbnail"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Card title"
+    },
+    {
+     "name": "Subtitle",
+     "type": "Text",
+     "default": "",
+     "description": "Small text above the title"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "default": "",
+     "description": "Card text"
+    },
+    {
+     "name": "ImageUrl",
+     "type": "Text",
+     "default": "",
+     "description": "Picture for basic, image and thumbnail cards"
+    },
+    {
+     "name": "ImageAlt",
+     "type": "Text",
+     "default": "",
+     "description": "What the picture shows"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "default": "",
+     "description": "SGDS icon name for basic and icon cards"
+    },
+    {
+     "name": "LinkLabel",
+     "type": "Text",
+     "default": "",
+     "description": "Link text at the bottom"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "default": "",
+     "description": "Link address"
+    },
+    {
+     "name": "IsStretchedLink",
+     "type": "Boolean",
+     "default": false,
+     "description": "Make the whole card open the link"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "default": "vertical",
+     "description": "vertical or horizontal"
+    },
+    {
+     "name": "IsTinted",
+     "type": "Boolean",
+     "default": false,
+     "description": "Shaded background"
+    },
+    {
+     "name": "HasNoBorder",
+     "type": "Boolean",
+     "default": false,
+     "description": "Hide the border"
+    }
+   ],
+   "events": [],
+   "placeholders": [
+    "Content",
+    "Menu",
+    "Footer"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "attributes": {
+       "slot": "lower"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "MenuSlot",
+      "attributes": {
+       "slot": "menu"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Menu"
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "FooterSlot",
+      "attributes": {
+       "slot": "footer"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Footer"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Type",
+     "type": "Text",
+     "value": "Type"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "Subtitle",
+     "type": "Text",
+     "value": "Subtitle"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "value": "Description"
+    },
+    {
+     "name": "ImageUrl",
+     "type": "Text",
+     "value": "ImageUrl"
+    },
+    {
+     "name": "ImageAlt",
+     "type": "Text",
+     "value": "ImageAlt"
+    },
+    {
+     "name": "Icon",
+     "type": "Text",
+     "value": "Icon"
+    },
+    {
+     "name": "LinkLabel",
+     "type": "Text",
+     "value": "LinkLabel"
+    },
+    {
+     "name": "Url",
+     "type": "Text",
+     "value": "Url"
+    },
+    {
+     "name": "IsStretchedLink",
+     "type": "Boolean",
+     "value": "IsStretchedLink"
+    },
+    {
+     "name": "Orientation",
+     "type": "Text",
+     "value": "Orientation"
+    },
+    {
+     "name": "IsTinted",
+     "type": "Boolean",
+     "value": "IsTinted"
+    },
+    {
+     "name": "HasNoBorder",
+     "type": "Boolean",
+     "value": "HasNoBorder"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"card\", {\n  Type: $parameters.Type,\n  Title: $parameters.Title,\n  Subtitle: $parameters.Subtitle,\n  Description: $parameters.Description,\n  ImageUrl: $parameters.ImageUrl,\n  ImageAlt: $parameters.ImageAlt,\n  Icon: $parameters.Icon,\n  LinkLabel: $parameters.LinkLabel,\n  Url: $parameters.Url,\n  IsStretchedLink: $parameters.IsStretchedLink,\n  Orientation: $parameters.Orientation,\n  IsTinted: $parameters.IsTinted,\n  HasNoBorder: $parameters.HasNoBorder\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Modal",
+   "category": "Content",
+   "summary": "Dialog over the page.",
+   "inputs": [
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show the dialog. Set it to False in the Close event"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Heading"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "default": "",
+     "description": "Text under the heading"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "md",
+     "description": "sm, md, lg, xl or fullscreen"
+    },
+    {
+     "name": "IsStatic",
+     "type": "Boolean",
+     "default": false,
+     "description": "Close only with a button, not by clicking outside or pressing Esc"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClose",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [
+    "Content",
+    "Footer"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "FooterSlot",
+      "attributes": {
+       "slot": "footer"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Footer"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "value": "IsOpen"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "value": "Description"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "IsStatic",
+     "type": "Boolean",
+     "value": "IsStatic"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"modal\", {\n  IsOpen: $parameters.IsOpen,\n  Title: $parameters.Title,\n  Description: $parameters.Description,\n  Size: $parameters.Size,\n  IsStatic: $parameters.IsStatic\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerClose",
+     "input": "",
+     "does": "Trigger Event OnClose"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Drawer",
+   "category": "Content",
+   "summary": "Panel that slides in from the edge of the page.",
+   "inputs": [
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "default": false,
+     "description": "Show the panel. Set it to False in the Close event"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Heading"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "default": "",
+     "description": "Text under the heading"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "default": "sm",
+     "description": "sm, md or lg"
+    },
+    {
+     "name": "Placement",
+     "type": "Text",
+     "default": "end",
+     "description": "start, end, top or bottom"
+    },
+    {
+     "name": "IsStatic",
+     "type": "Boolean",
+     "default": false,
+     "description": "Close only with a button, not by clicking outside or pressing Esc"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnClose",
+     "input": "",
+     "description": ""
+    }
+   ],
+   "placeholders": [
+    "Content",
+    "Footer"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     },
+     {
+      "widget": "Container",
+      "name": "FooterSlot",
+      "attributes": {
+       "slot": "footer"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Footer"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "value": "IsOpen"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "Description",
+     "type": "Text",
+     "value": "Description"
+    },
+    {
+     "name": "Size",
+     "type": "Text",
+     "value": "Size"
+    },
+    {
+     "name": "Placement",
+     "type": "Text",
+     "value": "Placement"
+    },
+    {
+     "name": "IsStatic",
+     "type": "Boolean",
+     "value": "IsStatic"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"drawer\", {\n  IsOpen: $parameters.IsOpen,\n  Title: $parameters.Title,\n  Description: $parameters.Description,\n  Size: $parameters.Size,\n  Placement: $parameters.Placement,\n  IsStatic: $parameters.IsStatic\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerClose",
+     "input": "",
+     "does": "Trigger Event OnClose"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_Accordion",
+   "category": "Content",
+   "summary": "Questions that open to show text. For other content, use SGDS_AccordionItem.",
+   "inputs": [
+    {
+     "name": "Items",
+     "type": "SGDS_Item List",
+     "default": "",
+     "description": "Label = question, Description = answer"
+    },
+    {
+     "name": "IsMultiple",
+     "type": "Boolean",
+     "default": false,
+     "description": "Let several items stay open"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "default": "default",
+     "description": "default or border"
+    }
+   ],
+   "events": [],
+   "placeholders": [],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": []
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "ItemsJSON",
+     "type": "Text",
+     "value": "SerializeItems.JSON"
+    },
+    {
+     "name": "IsMultiple",
+     "type": "Boolean",
+     "value": "IsMultiple"
+    },
+    {
+     "name": "Variant",
+     "type": "Text",
+     "value": "Variant"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"accordion\", {\n  Items: $parameters.ItemsJSON,\n  IsMultiple: $parameters.IsMultiple,\n  Variant: $parameters.Variant\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
+   "clientActions": [],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  },
+  {
+   "name": "SGDS_AccordionItem",
+   "category": "Content",
+   "summary": "One section that opens to show your own content.",
+   "inputs": [
+    {
+     "name": "Title",
+     "type": "Text",
+     "default": "",
+     "description": "Heading"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "default": false,
+     "description": "Start open"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "default": false,
+     "description": "Stop it from opening"
+    }
+   ],
+   "events": [
+    {
+     "name": "OnToggle",
+     "input": "Value",
+     "description": "True when it opens"
+    }
+   ],
+   "placeholders": [
+    "Content"
+   ],
+   "tree": {
+    "widget": "Container",
+    "name": "Root",
+    "children": [
+     {
+      "widget": "Container",
+      "name": "ContentSlot",
+      "attributes": {
+       "slot": "content"
+      },
+      "children": [
+       {
+        "widget": "Placeholder",
+        "name": "Content"
+       }
+      ]
+     }
+    ]
+   },
+   "jsInputs": [
+    {
+     "name": "RootId",
+     "type": "Text",
+     "value": "Root.Id"
+    },
+    {
+     "name": "Title",
+     "type": "Text",
+     "value": "Title"
+    },
+    {
+     "name": "IsOpen",
+     "type": "Boolean",
+     "value": "IsOpen"
+    },
+    {
+     "name": "IsDisabled",
+     "type": "Boolean",
+     "value": "IsDisabled"
+    }
+   ],
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"accordionitem\", {\n  Title: $parameters.Title,\n  IsOpen: $parameters.IsOpen,\n  IsDisabled: $parameters.IsDisabled\n}, {\n  Toggle: function (value) { $actions.TriggerToggle(value); }\n});",
+   "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
+   "clientActions": [
+    {
+     "name": "TriggerToggle",
+     "input": "NewValue",
+     "does": "Trigger Event OnToggle with Value = NewValue"
+    }
+   ],
+   "lifecycle": {
+    "OnReady": "Render",
+    "OnParametersChanged": "Render",
+    "OnDestroy": "Destroy"
+   }
+  }
+ ]
+}

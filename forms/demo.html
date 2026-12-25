@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SGDS_Field demo</title>
+<link rel="stylesheet" href="../dist/sgds-odc.css"><link rel="stylesheet" href="../layout/sgds-layout.css">
+<script src="../dist/sgds-web-components.umd.min.js"></script><script src="sgds-forms.js"></script>
+</head><body>
+<main class="sgds-container sgds-layout__main">
+  <h1 class="sgds:text-heading-lg sgds:font-bold">SGDS_Field: every type</h1>
+  <p class="sgds:mb-lg">Each field below is one SGDS_Field block. The values on the right are what ODC receives.</p>
+  <div class="sgds-grid">
+    <!-- novalidate, as an ODC Form renders -->
+    <form id="Form" novalidate class="sgds-col-4 sgds-col-lg-8 sgds:flex sgds:flex-col sgds:gap-form-xl"></form>
+    <div class="sgds-col-4 sgds-col-lg-4"><pre id="Out" class="sgds:p-component-md sgds:bg-surface-raised sgds:rounded-lg sgds:whitespace-pre-wrap sgds:break-all" aria-live="polite"></pre></div>
+  </div>
+  <div class="sgds:flex sgds:gap-md sgds:mt-lg"><sgds-button id="Submit">Submit</sgds-button><sgds-button id="Reset" variant="outline">Reset</sgds-button></div>
+</main>
+<script>
+  var agencies = JSON.stringify([{Label:"HDB",Value:"1"},{Label:"LTA",Value:"10"},{Label:"NEA",Value:"100"},{Label:"PUB (closed)",Value:"4",IsDisabled:true}]);
+  var FIELDS = {
+    FullName:  { Type:"text", Label:"Full name", HintText:"As shown in NRIC", IsRequired:true },
+    Email:     { Type:"email", Label:"Email", IsRequired:true },
+    Age:       { Type:"number", Label:"Age", Min:"18", Max:"99" },
+    Purpose:   { Type:"textarea", Label:"Purpose", MaxLength:200 },
+    Agency:    { Type:"select", Label:"Agency", Options:agencies, IsRequired:true, Placeholder:"Choose one" },
+    Agencies:  { Type:"combobox", Label:"Other agencies", Options:agencies, IsMultiple:true, Value:"10" },
+    Contact:   { Type:"radio", Label:"Contact me by", Options:JSON.stringify([{Label:"Email",Value:"email"},{Label:"SMS",Value:"sms"}]), IsRequired:true },
+    Topics:    { Type:"checkboxgroup", Label:"Topics", Options:agencies, Value:"10" },
+    StartDate: { Type:"date", Label:"Start date", Min:"2026-01-01", IsRequired:true },
+    Period:    { Type:"daterange", Label:"Grant period", Value:"2026-12-01;2026-12-25" },
+    Seats:     { Type:"quantity", Label:"Seats", Min:"1", Max:"10", Value:"2" },
+    Code:      { Type:"otp", Label:"One-time code", MaxLength:6 },
+    Files:     { Type:"file", Label:"Supporting documents", IsMultiple:true, MaxFileMB:5, HintText:"Up to 5 MB each" },
+    Remind:    { Type:"switch", Label:"Send me reminders" },
+    Agree:     { Type:"checkbox", Label:"I agree to the terms of use", IsRequired:true }
+  };
+  var values = {}, form = document.getElementById("Form"), out = document.getElementById("Out");
+  function show() { out.textContent = JSON.stringify(values, null, 2); }
+  Object.keys(FIELDS).forEach(function (id) {
+    var host = document.createElement("div"); host.id = id; form.appendChild(host);
+    values[id] = FIELDS[id].Value || "";
+    // == what the block's OnReady / OnParametersChanged JS node does ==
+    function render() {
+      SGDSForms.render(id, Object.assign({}, FIELDS[id], { Value: values[id] }), {
+        onChange: function (v) { values[id] = v; show(); setTimeout(render, 0); },   // ODC re-renders with the new value
+        onFiles: function (json) { values[id] = JSON.parse(json).map(function (f) { return f.Name + " (" + f.Size + " bytes)"; }); show(); }
+      });
+    }
+    render();
+  });
+  show();
+  document.getElementById("Submit").onclick = function () { var r = SGDSForms.validate("Form"); out.textContent = JSON.stringify(r, null, 2); };
+  document.getElementById("Reset").onclick = function () { SGDSForms.reset("Form"); show(); };
+</script>
+</body></html>

@@ -1,5 +1,7 @@
 # SGDS_Layout：ODC 布局区块搭建指南
 
+> **更新（SGDS 3.34.0）**：`sgds-layout.css` 已并入 `dist/sgds-odc.css`，`sgds-layout.js` 已并入 `dist/sgds-odc.js`，不需要再单独导入。新建 Library 时，请以 `blocks/CATALOGUE.md` 里的 `SGDS_Layout` 为准。
+
 做好以后，每个新项目都自带新加坡政府网站的标准页头和页脚：
 
 ```
@@ -95,7 +97,7 @@ Container  (Style Classes = "sgds-layout")
 
 **① Client Action `TriggerActionClick`**：只有一个节点，Trigger Event → `OnActionClick`。
 
-**② Client Action `Render`**：拖一个 JavaScript 节点。
+**② Client Action `Render`**：先拖两个 JSON Serialize 节点（`SerializeMenu`、`SerializeFooter`），再拖一个 JavaScript 节点。
 
 JS 节点的输入参数和赋值：
 
@@ -105,8 +107,8 @@ JS 节点的输入参数和赋值：
 | `FooterId` | `FooterHost.Id` |
 | `SkipId` | `SkipLink.Id` |
 | `MainId` | `MainArea.Id` |
-| `MenuJSON` | `JSONSerialize(MenuItems)` |
-| `FooterJSON` | `JSONSerialize(FooterLinks)` |
+| `MenuJSON` | `SerializeMenu.JSON`（ODC 表达式里没有 `JSONSerialize()`，请在 JS 节点前加一个 JSON Serialize 节点，数据为 `MenuItems`） |
+| `FooterJSON` | `SerializeFooter.JSON`（同上，数据为 `FooterLinks`） |
 | 其他参数 | 同名的区块参数直接传入（AppName、HomeUrl、LogoUrl、LogoAlt、ActiveItem、ActionLabel、ActionUrl、ActionVariant、Fluid、FooterTitle、FooterDescription、ContactUrl、FeedbackUrl、FaqUrl、SitemapUrl、PrivacyUrl、TermsUrl、CopyrightLiner） |
 
 JS 代码：
