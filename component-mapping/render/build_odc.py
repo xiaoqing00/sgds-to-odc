@@ -86,19 +86,22 @@ table.inputs th{{background:#fafafa;color:#333}}
 .vdemo{{position:relative;overflow:hidden;transform:translateZ(0);background:#fff;padding:6px;min-height:50px}}
 .vitem figcaption{{font:11px monospace;color:#555}} .vcode{{font-size:10px;background:#fff;color:#444;padding:4px;border-radius:4px;word-break:break-all}}
 footer{{padding:12px 28px 28px;color:#666;font-size:13px}}
+.menu{{display:flex;gap:8px;margin:0 0 12px}} .tab{{font-size:14px;padding:7px 14px;border:1px solid #bbb;border-radius:999px;background:#fff}} .tab.on{{background:#4b2cc4;color:#fff;border-color:#4b2cc4}}
 .colours{{padding:20px 28px 0}} .colours h2{{font-size:18px;margin:0 0 6px}} .colours p{{font-size:13px;color:#444}} .pal{{margin:10px 0}} .pal h4{{margin:0 0 6px;font-size:14px;text-transform:capitalize}} .swrow{{display:flex;flex-wrap:wrap;gap:8px}} .sw{{width:96px;font-size:11px;display:flex;flex-direction:column;gap:3px}} .chip{{height:44px;border-radius:6px;border:1px solid #ddd}} .sw code{{font-size:10px;padding:1px 3px}} .sw span{{color:#555;font-size:10px}}
 </style></head><body>
 <header>
   <h1>SGDS components for OutSystems ODC</h1>
   <p class="meta">For each SGDS component: the OutSystems UI name, then the ODC block (SGDS_…) and the input values to set in OutSystems. The live component and its variants are below. Values come from blocks/CATALOGUE.md on main.</p>
+  <nav class="menu"><button class="tab on" data-view="view-components" onclick="show(this)">Components</button><button class="tab" data-view="view-theme" onclick="show(this)">Theme (colours)</button></nav>
   <input id="q" placeholder="Filter by name, block, OutSystems UI name (e.g. button, SGDS_Field, card)" oninput="filter(this.value)">
 </header>
-{open('/home/claude/render/colours_section.html',encoding='utf-8').read()}
-<main id="grid">{''.join(cards)}</main>
+<div id="view-theme" class="view" style="display:none">{open('/home/claude/render/colours_section.html',encoding='utf-8').read()}</div>
+<div id="view-components" class="view"><main id="grid">{''.join(cards)}</main></div>
 <footer>Subnav and Sidebar are not rendered in the live view. The OutSystems UI names come from the source package and are not visually checked.</footer>
 <script type="module">{bundle}</script>
 <script>{helper}</script>
 <script>
+function show(btn){{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('.view').forEach(v=>v.style.display=(v.id===btn.dataset.view?'':'none'));}}
 function filter(v){{v=v.toLowerCase();document.querySelectorAll('.card').forEach(c=>{{c.style.display=c.dataset.search.includes(v)?'':'none'}})}}
 </script></body></html>'''
 open("/home/claude/SGDS_ODC_live_preview.html", "w", encoding="utf-8").write(page)
