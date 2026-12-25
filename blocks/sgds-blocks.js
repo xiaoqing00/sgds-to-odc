@@ -325,6 +325,8 @@
     subnav: {
       block: "SGDS_Subnav", tag: "sgds-subnav", summary: "Second row of navigation under the main navigation.",
       params: [T("Title", "", "Section name"), L("Items", "SGDS_Item", "Label and Url"), T("ActiveItem", "", "Label, Url or Value of this page")],
+      // Below a sticky header, which has the same layer in SGDS.
+      setup: function (n) { n.style.zIndex = "calc(var(--sgds-z-index-sticky) - 1)"; },
       children: function (c) {
         return [c.Title && el("h5", { slot: "header" }, [c.Title])].concat(parse(c.Items).map(function (it) {
           return el("sgds-subnav-item", { active: isActive(it, c.ActiveItem), disabled: truthy(pick(it, "IsDisabled")) }, [link(it)]);
@@ -417,7 +419,17 @@
       block: "SGDS_Tooltip", tag: "sgds-tooltip", summary: "Short hint for the item in Content, on hover and keyboard focus.",
       params: [T("Text", "", "Hint; plain text", "content"), T("Placement", "top", "top, bottom, left or right", "placement")],
       slots: { "": "Content" },
-      inline: true
+      inline: true,
+      // SGDS measures the element inside the tooltip and listens for focus on
+      // it. A <slot> has no size and focus does not bubble, so a box goes between.
+      children: function () {
+        var box = el("span");
+        box.style.display = "inline-block";
+        box.addEventListener("focusin", function () { box.parentNode.show(); });
+        box.addEventListener("focusout", function () { box.parentNode.hide(); });
+        return [box];
+      },
+      project: function (n, slot) { n.firstElementChild.append(slot); }
     }
   };
 

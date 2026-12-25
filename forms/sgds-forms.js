@@ -104,7 +104,12 @@
     s.value = v;
     if (s.type.bool) s.el.checked = truthy(v);
     else if (s.type.tag === "sgds-quantity-toggle") s.el.value = num(v) || 0;
-    else s.el.value = toControl(s, v);
+    else {
+      var next = toControl(s, v);
+      // SGDS keeps showing the old label when a select has no matching option.
+      if (s.type.tag === "sgds-select" && s.el.value !== next) s.el.displayValue = "";
+      s.el.value = next;
+    }
   }
   function same(s, a, b) {
     if (s.type.bool) return truthy(a) === truthy(b);
@@ -267,6 +272,31 @@
     }, 0);
   }
 
+  // Selects and date pickers take focus back whenever their menu closes, even
+  // when it closes because the user clicked into another field.
+  function keepFocusAway(s) {
+    var inner = { "sgds-select": "input.form-control", "sgds-datepicker": "sgds-datepicker-input" }[s.type.tag];
+    if (!inner) return;
+    s.el.addEventListener("sgds-hide", function (e) {
+      if (e.target !== s.el || !e.detail || !e.detail.isOutside) return;
+      var n = s.el.shadowRoot.querySelector(inner);
+      if (!n) return;
+      n.focus = function () {};
+      setTimeout(function () { delete n.focus; }, 0); // SGDS asks for focus before any timer runs
+    });
+  }
+
+  // A select is not a text box, but SGDS only blocks key presses. Dictation,
+  // paste and phone keyboards could still change the label.
+  function blockTyping(s) {
+    if (s.type.tag !== "sgds-select") return;
+    s.el.addEventListener("beforeinput", function (e) { e.preventDefault(); });
+    s.el.updateComplete.then(function () {
+      var n = s.el.shadowRoot.querySelector("input.form-control");
+      if (n) n.inputMode = "none"; // no on-screen keyboard over the options
+    });
+  }
+
   // ---- rendering ----------------------------------------------------------
   function buildOptions(s) {
     var json = JSON.stringify(parse(s.config.Options));
@@ -361,7 +391,9 @@
       s.onLeave = function () { left(s); };
       EVENTS.forEach(function (n) { s.el.addEventListener(n, s.onEvent); });
       s.el.addEventListener("focusout", s.onLeave);
+      keepFocusAway(s); // before the control is on the page, so this runs ahead of SGDS
       host.replaceChildren(s.el);
+      blockTyping(s);
     } else {
       s.config = c;
       s.on = handlers || s.on;
@@ -376,6 +408,7 @@
         var i = s.sent.findIndex(function (x) { return x.v === value; });
         if (i >= 0) s.sent.splice(0, i + 1);
         else if (!same(s, value, s.value)) {
+          s.sent = []; // ODC chose a new value, so nothing older is an echo any more
           if (type.date) return recreate(s, c, value).el;
           writeControl(s, value);
           s.touched = false;
