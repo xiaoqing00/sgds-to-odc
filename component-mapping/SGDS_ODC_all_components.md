@@ -8,59 +8,59 @@ Tags are from `@govtechsg/sgds-web-component` v3.34.0 (`custom-elements.json`). 
 
 | # | SGDS component | Tag to use in ODC | Sub-elements | Match to OutSystems UI | How it looks in OutSystems UI | How it looks in SGDS (variants and sizes) |
 |---|---|---|---|---|---|---|
-| 1 | Accordion | `sgds-accordion` | `sgds-accordion-item` | Direct | Accordion block with title, starts-open and extended-class settings | `variant`: plain list (default) or bordered. `density`: default, compact or spacious |
-| 2 | Alert | `sgds-alert` | `sgds-alert-link` | Direct | Alert block; set message and type in its settings | `variant` sets the alert theme. `dismissible` and `outlined` options |
-| 3 | Appnav | `sgds-appnav` | `sgds-appnav-profile` | Partial | Header layout with a custom brand and nav links | `tone` sets the bar colour. `expand` sets the collapse breakpoint |
-| 4 | Avatar | `sgds-avatar` | | Direct | User avatar block with image or initials | `variant` sets image or initials. `size` sets the size. `tone` colours initials. `outlined` option |
-| 5 | Avatar group | `sgds-avatar-group` | | None (create) | No block. Use several user avatars in a row | `outlined` option. Avatars stack together |
-| 6 | Badge | `sgds-badge` | | Direct | Badge block for counts and status | `variant`: primary, accent, and others. `outlined`, `dismissible`, `fullWidth` options |
-| 7 | Breadcrumb | `sgds-breadcrumb` | `sgds-breadcrumb-item` | Direct | Breadcrumbs block | `ariaLabel` for the trail. `active` marks the current page |
-| 8 | Button | `sgds-button` | | Direct | Button block with style and icon options | `variant`: primary, outline, ghost, and others. `tone`: brand, danger, neutral, fixed-light. `size`: small, medium (default), large. `fullWidth` option |
-| 9 | Card | `sgds-card` | | Direct | Card block with image and content slots | `orientation`: vertical or horizontal. `imagePosition`: before or after. `tinted`, `hideBorder`, `stretchedLink` options |
-| 10 | Checkbox | `sgds-checkbox` | `sgds-checkbox-group` | Direct | Checkbox block. Use several for a group | `size`: lg (default). `indeterminate` and `invalid` states |
-| 11 | Close button | `sgds-close-button` | | Partial | Icon button with an X icon | `size` and `tone` options |
-| 12 | Combo box | `sgds-combo-box` | `sgds-combo-box-option` | Partial | Dropdown with search | `size`: lg (default). `multiSelect`, `clearable`, `creatable` options |
-| 13 | Data table | `sgds-data-table` | `sgds-data-table-head`, `sgds-data-table-row`, `sgds-data-table-cell` | Partial | Table block with pagination and bulk actions | `multiSelect`, `loading`, `serverSort`. `mode`: client (default) or server. `paginationVariant` |
-| 14 | Datepicker | `sgds-datepicker` | | Direct | Date picker block (single or range) | `mode`: single or range. `size`: lg (default). `minDate` and `maxDate` limits |
-| 15 | Description list | `sgds-description-list` | `sgds-description-list-group` | None (create) | No block. Build with text and layout blocks | `stacked` and `bordered` options |
-| 16 | Divider | `sgds-divider` | | Direct | Separator block | `orientation`: horizontal (default) or vertical. `thickness` |
-| 17 | Drawer | `sgds-drawer` | | Partial | Popup or sidebar | `placement` sets the side. `size` sets the width. `contained` option |
-| 18 | Dropdown | `sgds-dropdown` | `sgds-dropdown-item` | Partial | Overflow menu block | `menuAlignRight` and `drop` for direction. `disabled` and `readonly` |
-| 19 | File upload | `sgds-file-upload` | | Direct | Upload block | `variant`: default or drag-and-drop. `multiple` and `accept` options. `size`: lg (default) |
-| 20 | Footer | `sgds-footer` | `sgds-footer-item` | None (create) | No block. Build a footer with links | `layout` (for example sidebar). `tone`: neutral for light backgrounds, and others |
-| 21 | Icon | `sgds-icon` | | Partial | OutSystems icon, not the SGDS icon set | `name` (SGDS icon name). `size` option |
-| 22 | Icon button | `sgds-icon-button` | | Partial | Button with an icon only | `variant`, `tone` and `size` as for Button. `ariaLabel` is required |
-| 23 | Icon card | `sgds-icon-card` | | Partial | Card with an icon | `orientation`: vertical or horizontal. `tinted` and `hideBorder` options |
-| 24 | Icon list | `sgds-icon-list` | | Partial | List with icons | `size` option |
-| 25 | Image card | `sgds-image-card` | | Partial | Card with an image | `imagePosition` and `orientation` options |
-| 26 | Input | `sgds-input` | | Direct | Input block (and input with icon) | `type`. `size`: lg (default). `prefix` and `suffix` options. `loading` state |
-| 27 | Link | `sgds-link` | | Direct | Link | `size`. `variant`. `tone` (replaces variant). `active` and `disabled` |
-| 28 | Mainnav | `sgds-mainnav` | `sgds-mainnav-item`, `sgds-mainnav-dropdown`, `sgds-mainnav-profile` | Partial | Side menu layout | `expand` sets the collapse breakpoint. `fluid` option |
-| 29 | Masthead | `sgds-masthead` | | Partial | Header layout | `fluid` option |
-| 30 | Modal | `sgds-modal` | | Direct | Popup block | `size`: small, medium (default), large, fullscreen. `noCloseButton` option |
-| 31 | OTP input | `sgds-otp-input` | | None (create) | No block. Build with single-character inputs | `length` sets the number of digits. `size`: lg (default) |
-| 32 | Overflow menu | `sgds-overflow-menu` | `sgds-dropdown-item` | Direct | Overflow menu block | `size`: large or small |
-| 33 | Pagination | `sgds-pagination` | | Direct | Pagination block | `variant` and `size`. `dataLength`, `itemsPerPage` and `currentPage` set the range |
-| 34 | Progress bar | `sgds-progress-bar` | | Direct | Progress block | `variant`: primary, neutral, and others. `value` sets the percentage |
-| 35 | Quantity toggle | `sgds-quantity-toggle` | | None (create) | No block. Build with an input and plus and minus buttons | `min`, `max` and `step`. `size`: lg (default) |
-| 36 | Radio | `sgds-radio` | `sgds-radio-group` | Direct | Radio button block | `size`: lg (default). `checked` and `invalid` states |
-| 37 | Select | `sgds-select` | `sgds-select-option` | Direct | Dropdown block | `size`: lg (default). `multiSelect` and `clearable` options |
-| 38 | Sidebar | `sgds-sidebar` | `sgds-sidebar-section`, `sgds-sidebar-group`, `sgds-sidebar-item` | Direct | Sidebar block | `variant`: collapsible (default) and others. `collapsed` and `active` states |
-| 39 | Sidenav | `sgds-sidenav` | `sgds-sidenav-item`, `sgds-sidenav-link` | Partial | Submenu block | `sticky` option |
-| 40 | Skeleton | `sgds-skeleton` | | None (create) | No block. Build a placeholder shape | `width`, `height`, `borderRadius`, `rows`, `sheen` |
-| 41 | Spinner | `sgds-spinner` | | Partial | Button loading state, or a custom spinner | `variant`, `tone` (primary and others), `size`: small, medium (default), large. `label` and `orientation` |
-| 42 | Status dot | `sgds-status-dot` | | None (create) | No block. Use a badge or a small coloured dot | `tone` sets the colour |
-| 43 | Stepper | `sgds-stepper` | `sgds-step` | Partial | Wizard block (linear steps only) | `orientation`: horizontal (default) or vertical. `clickable` and `linear` options |
-| 44 | Subnav | `sgds-subnav` | `sgds-subnav-item` | Partial | Tabs block | `hasActionsSlot` option |
-| 45 | Switch | `sgds-switch` | | Direct | Switch block | `size`: small (default). `icon` and `checked` options |
-| 46 | System banner | `sgds-system-banner` | `sgds-system-banner-item` | Partial | Alert or notification at the top of the page | `dismissible`, `fluid`, `noClampAction` options |
-| 47 | Tab | `sgds-tab-group` | `sgds-tab`, `sgds-tab-panel` | Direct | Tabs block | `variant`, `orientation` (horizontal or vertical), `density`, `fullWidth` |
-| 48 | Table | `sgds-table` | `sgds-table-head`, `sgds-table-row`, `sgds-table-cell` | Direct | Table block | `responsive`, `rowHeader`, `columnHeader`. `headerPosition`: horizontal or vertical. `tableBorder` and `headerBackground` |
-| 49 | Table of contents | `sgds-table-of-contents` | | Partial | Section index block | No variants. Links to page sections |
-| 50 | Textarea | `sgds-textarea` | | Direct | Textarea block | `size`: lg (default). `resize` and `rows` options |
-| 51 | Thumbnail card | `sgds-thumbnail-card` | | Partial | Card with a thumbnail image | `orientation`: vertical or horizontal |
-| 52 | Toast | `sgds-toast` | `sgds-toast-container` | Direct | Notification block | `variant` for the style. `autohide`, `delay`, `dismissible`. Position is set on the container |
-| 53 | Tooltip | `sgds-tooltip` | | Direct | Tooltip block | `placement` relative to its target. `trigger` option |
+| 1 | Accordion | `sgds-accordion` | `sgds-accordion-item` | Direct | Accordion block with title, starts-open and extended-class settings | `variant`: default or border. `density`: default, compact or spacious |
+| 2 | Alert | `sgds-alert` | `sgds-alert-link` | Direct | Alert block; set message and type in its settings | `variant`: info, success, danger, warning or neutral |
+| 3 | Appnav | `sgds-appnav` | `sgds-appnav-profile` | Partial | Header layout with a custom brand and nav links | `tone`: brand or gradient-1 to gradient-4. `expand`: sm, md, lg, xl, xxl, always or never |
+| 4 | Avatar | `sgds-avatar` | | Direct | User avatar block with image or initials | `variant`: default, image or initials. `size`: 2-xs, xs, sm, md or lg. `tone`: blue, green, red, yellow, purple, cyan, white or black |
+| 5 | Avatar group | `sgds-avatar-group` | | None (create) | No block. Use several user avatars in a row | Uses the avatar variants, sizes and tones |
+| 6 | Badge | `sgds-badge` | | Direct | Badge block for counts and status | `variant`: primary, accent, success, danger, warning, cyan, purple, neutral, white or info |
+| 7 | Breadcrumb | `sgds-breadcrumb` | `sgds-breadcrumb-item` | Direct | Breadcrumbs block | Not listed in the package manifest. Check the SGDS component page. |
+| 8 | Button | `sgds-button` | | Direct | Button block with style and icon options | `variant`: primary, outline, ghost or danger. `tone`: brand, danger, fixed-light or neutral. `size`: xs, sm, md or lg |
+| 9 | Card | `sgds-card` | | Direct | Card block with image and content slots | `orientation` and `imagePosition` (see the SGDS card page for values) |
+| 10 | Checkbox | `sgds-checkbox` | `sgds-checkbox-group` | Direct | Checkbox block. Use several for a group | `size`: lg or md |
+| 11 | Close button | `sgds-close-button` | | Partial | Icon button with an X icon | `size`: sm or md. `tone`: default, fixed-dark or fixed-light |
+| 12 | Combo box | `sgds-combo-box` | `sgds-combo-box-option` | Partial | Dropdown with search | `size`: lg or md |
+| 13 | Data table | `sgds-data-table` | `sgds-data-table-head`, `sgds-data-table-row`, `sgds-data-table-cell` | Partial | Table block with pagination and bulk actions | `paginationVariant`: default, number, button or description. `mode`: client or server. `layout`: auto or fixed |
+| 14 | Datepicker | `sgds-datepicker` | | Direct | Date picker block (single or range) | `mode`: single or range. `size`: lg or md |
+| 15 | Description list | `sgds-description-list` | `sgds-description-list-group` | None (create) | No block. Build with text and layout blocks | Not listed in the package manifest. Check the SGDS component page. |
+| 16 | Divider | `sgds-divider` | | Direct | Separator block | `orientation`: horizontal or vertical |
+| 17 | Drawer | `sgds-drawer` | | Partial | Popup or sidebar | `size`: sm, md or lg. `placement`: top, end, bottom or start |
+| 18 | Dropdown | `sgds-dropdown` | `sgds-dropdown-item` | Partial | Overflow menu block | Not listed in the package manifest. Check the SGDS component page. |
+| 19 | File upload | `sgds-file-upload` | | Direct | Upload block | `variant`: default or drag-and-drop. `size`: lg or md |
+| 20 | Footer | `sgds-footer` | `sgds-footer-item` | None (create) | No block. Build a footer with links | `layout`: default or sidebar. `tone`: fixed-dark or neutral |
+| 21 | Icon | `sgds-icon` | | Partial | OutSystems icon, not the SGDS icon set | `size`: xs, sm, md, lg, xl, 2-xl or 3-xl. `name`: SGDS icon name |
+| 22 | Icon button | `sgds-icon-button` | | Partial | Button with an icon only | `variant`: primary, outline, ghost or danger. `tone`: brand, danger, fixed-light or neutral. `size`: xs, sm, md or lg |
+| 23 | Icon card | `sgds-icon-card` | | Partial | Card with an icon | `orientation` (see the SGDS card page for values) |
+| 24 | Icon list | `sgds-icon-list` | | Partial | List with icons | `size`: sm, md or lg |
+| 25 | Image card | `sgds-image-card` | | Partial | Card with an image | `imagePosition` and `orientation` (see the SGDS card page for values) |
+| 26 | Input | `sgds-input` | | Direct | Input block (and input with icon) | `size`: lg or md |
+| 27 | Link | `sgds-link` | | Direct | Link | `variant`: primary, danger, neutral, light or dark. `size`: xs, sm, md or lg. `tone`: primary, danger, neutral, fixed-light or fixed-dark |
+| 28 | Mainnav | `sgds-mainnav` | `sgds-mainnav-item`, `sgds-mainnav-dropdown`, `sgds-mainnav-profile` | Partial | Side menu layout | `expand`: sm, md, lg, xl, xxl, always or never |
+| 29 | Masthead | `sgds-masthead` | | Partial | Header layout | Not listed in the package manifest. Check the SGDS component page. |
+| 30 | Modal | `sgds-modal` | | Direct | Popup block | `size`: sm, md, lg, xl or fullscreen |
+| 31 | OTP input | `sgds-otp-input` | | None (create) | No block. Build with single-character inputs | `size`: lg or md |
+| 32 | Overflow menu | `sgds-overflow-menu` | `sgds-dropdown-item` | Direct | Overflow menu block | `size`: sm or md |
+| 33 | Pagination | `sgds-pagination` | | Direct | Pagination block | `variant`: default, number, button or description. `size`: sm or md |
+| 34 | Progress bar | `sgds-progress-bar` | | Direct | Progress block | `variant`: primary or neutral |
+| 35 | Quantity toggle | `sgds-quantity-toggle` | | None (create) | No block. Build with an input and plus and minus buttons | `size`: lg or md |
+| 36 | Radio | `sgds-radio` | `sgds-radio-group` | Direct | Radio button block | `size`: lg or md |
+| 37 | Select | `sgds-select` | `sgds-select-option` | Direct | Dropdown block | `size`: lg or md |
+| 38 | Sidebar | `sgds-sidebar` | `sgds-sidebar-section`, `sgds-sidebar-group`, `sgds-sidebar-item` | Direct | Sidebar block | `variant`: collapsible, persistent or overlay |
+| 39 | Sidenav | `sgds-sidenav` | `sgds-sidenav-item`, `sgds-sidenav-link` | Partial | Submenu block | Not listed in the package manifest. Check the SGDS component page. |
+| 40 | Skeleton | `sgds-skeleton` | | None (create) | No block. Build a placeholder shape | Not listed in the package manifest. Check the SGDS component page. |
+| 41 | Spinner | `sgds-spinner` | | Partial | Button loading state, or a custom spinner | `variant`: primary or neutral. `tone`: brand, neutral, inverse, fixed-light or fixed-dark. `size`: xs to xl. `orientation`: horizontal or vertical |
+| 42 | Status dot | `sgds-status-dot` | | None (create) | No block. Use a badge or a small coloured dot | `tone`: danger, success, neutral, warning or accent |
+| 43 | Stepper | `sgds-stepper` | `sgds-step` | Partial | Wizard block (linear steps only) | `orientation`: horizontal or vertical |
+| 44 | Subnav | `sgds-subnav` | `sgds-subnav-item` | Partial | Tabs block | Not listed in the package manifest. Check the SGDS component page. |
+| 45 | Switch | `sgds-switch` | | Direct | Switch block | `size`: sm, md or lg |
+| 46 | System banner | `sgds-system-banner` | `sgds-system-banner-item` | Partial | Alert or notification at the top of the page | Not listed in the package manifest. Check the SGDS component page. |
+| 47 | Tab | `sgds-tab-group` | `sgds-tab`, `sgds-tab-panel` | Direct | Tabs block | `variant`: underlined or solid. `orientation`: horizontal or vertical. `density`: compact or default |
+| 48 | Table | `sgds-table` | `sgds-table-head`, `sgds-table-row`, `sgds-table-cell` | Direct | Table block | `headerPosition`: horizontal, vertical or both. `layout`: auto or fixed |
+| 49 | Table of contents | `sgds-table-of-contents` | | Partial | Section index block | Not listed in the package manifest. Check the SGDS component page. |
+| 50 | Textarea | `sgds-textarea` | | Direct | Textarea block | `resize`: none, vertical or auto. `size`: lg or md |
+| 51 | Thumbnail card | `sgds-thumbnail-card` | | Partial | Card with a thumbnail image | `orientation` (see the SGDS card page for values) |
+| 52 | Toast | `sgds-toast` | `sgds-toast-container` | Direct | Notification block | `variant`: success, warning, danger or info. Position is set on the toast container: top-start to bottom-end |
+| 53 | Tooltip | `sgds-tooltip` | | Direct | Tooltip block | `placement`: top, bottom, left or right |
 
 Not a tag: **Official Government Banner** (SGDS docs site only, not in the package) and **Card group** (a label, not a component).
 
