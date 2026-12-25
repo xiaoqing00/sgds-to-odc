@@ -1,5 +1,5 @@
 (async () => {
-  const els = [...document.querySelectorAll('.demo *')].filter(e => e.tagName.toLowerCase().startsWith('sgds-'));
+  const els = [...document.querySelectorAll('.demo *, .vdemo *')].filter(e => e.tagName.toLowerCase().startsWith('sgds-'));
   await Promise.all([...new Set(els.map(e => e.tagName.toLowerCase()))].map(t => customElements.whenDefined(t)));
   for (const el of els) {
     for (const a of [...el.attributes]) {
