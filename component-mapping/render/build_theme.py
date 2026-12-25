@@ -39,8 +39,30 @@ for g in extra:
     items = groups[g]
     rows = ''.join(f'<tr><td><code>--sgds-{html.escape(n)}</code></td><td>{html.escape(v)}</td><td>{bar(n, v)}</td></tr>' for n, v in sorted(items))
     sections.append(f'<details{" open" if g=="dimension" else ""}><summary><b>{g}</b> <span class="cnt">({len(items)} tokens)</span></summary><table class="tok"><thead><tr><th>Token</th><th>Value</th><th>Preview</th></tr></thead><tbody>{rows}</tbody></table></details>')
+CATS = [
+ ('spacing','Spacing',['spacer','padding','margin','gap','component','density','gutter']),
+ ('sizes','Sizes',['dimension','container']),
+ ('font','Font',['font','letter','line','paragraph']),
+ ('borders','Borders',['border']),
+ ('layout','Layout, motion and other',['layout','breakpoint','elevation','z','motion','opacity','icon','form','list','header','mainnav','structure','overlay','interactive','indicator','gradient']),
+]
+ddmap = {}
+for g_name in [x for x in sections]:
+    pass
+def block_for(g):
+    items = groups.get(g, [])
+    if not items: return ''
+    rows = ''.join(f'<tr><td><code>--sgds-{html.escape(n)}</code></td><td>{html.escape(v)}</td><td>{bar(n, v)}</td></tr>' for n, v in sorted(items))
+    return f'<details{" open" if g=="dimension" else ""}><summary><b>{g}</b> <span class="cnt">({len(items)} tokens)</span></summary><table class="tok"><thead><tr><th>Token</th><th>Value</th><th>Preview</th></tr></thead><tbody>{rows}</tbody></table></details>'
+cat_html = ''
+index = ''
+for cid, cname, members in CATS:
+    body = ''.join(block_for(g) for g in members)
+    count = sum(len(groups.get(g, [])) for g in members)
+    index += f'<a href="#cat-{cid}">{cname} ({count})</a> '
+    cat_html += f'<div class="catsec" id="cat-{cid}"><h3>{cname} <span class="cnt">({count} tokens)</span></h3>{body}</div>'
 total = sum(len(v) for v in groups.values())
-out = f'<section class="other"><h2>Spacing, size and other tokens</h2><p>{total} non-colour tokens from the SGDS theme. Use them as <code>var(--sgds-…)</code> in a style sheet.</p>' + ''.join(sections) + '</section>'
+out = f'<section class="other"><h2>Spacing, size and other tokens</h2><p>{total} non-colour tokens from the SGDS theme. Use them as <code>var(--sgds-…)</code> in a style sheet.</p><nav class="catindex">{index}</nav>' + cat_html + '</section>'
 out = out
 open('/home/claude/render/theme_other.html', 'w', encoding='utf-8').write(out)
 print('groups', len(groups), 'tokens', total, 'extra', extra)
