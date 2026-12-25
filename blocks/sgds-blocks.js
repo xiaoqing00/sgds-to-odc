@@ -198,7 +198,7 @@
     },
     table: {
       block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
-      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSONSerialize() of any list; each column's Key picks an attribute"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
+      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
       children: function (c) {
         var cols = parse(c.Columns);
         return [el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-head", {}, [text(pick(k, "Label"))]); }))].concat(parse(c.RowsJSON).map(function (r) {
@@ -208,7 +208,7 @@
     },
     datatable: {
       block: "SGDS_DataTable", tag: "sgds-data-table", summary: "Table with sorting, pages, row selection and row actions.",
-      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSONSerialize() of any list; each column's Key picks an attribute"), T("RowKey", "Id", "Attribute that identifies a row, for example Id or Grant.Id"),
+      params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), T("RowKey", "Id", "Attribute that identifies a row, for example Id or Grant.Id"),
         L("RowActions", "SGDS_Item", "Three-dot menu on every row; RowAction fires"), B("IsSelectable", false, "Add checkboxes", "multiSelect"), N("PageSize", 10, "Rows per page", "itemsPerPage"),
         B("IsServerSide", false, "True when you fetch one page at a time: handle PageChange and Sort"), N("TotalCount", 0, "Total rows; needed when IsServerSide"), N("CurrentPage", 1, "Page to show", "currentPage"),
         B("IsLoading", false, "Show placeholder rows", "loading"), T("EmptyText", "No records found", "Shown when there are no rows")],

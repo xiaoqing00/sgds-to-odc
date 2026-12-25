@@ -97,7 +97,7 @@ Container  (Style Classes = "sgds-layout")
 
 **① Client Action `TriggerActionClick`**：只有一个节点，Trigger Event → `OnActionClick`。
 
-**② Client Action `Render`**：拖一个 JavaScript 节点。
+**② Client Action `Render`**：先拖两个 JSON Serialize 节点（`SerializeMenu`、`SerializeFooter`），再拖一个 JavaScript 节点。
 
 JS 节点的输入参数和赋值：
 
@@ -107,8 +107,8 @@ JS 节点的输入参数和赋值：
 | `FooterId` | `FooterHost.Id` |
 | `SkipId` | `SkipLink.Id` |
 | `MainId` | `MainArea.Id` |
-| `MenuJSON` | `JSONSerialize(MenuItems)` |
-| `FooterJSON` | `JSONSerialize(FooterLinks)` |
+| `MenuJSON` | `SerializeMenu.JSON`（ODC 表达式里没有 `JSONSerialize()`，请在 JS 节点前加一个 JSON Serialize 节点，数据为 `MenuItems`） |
+| `FooterJSON` | `SerializeFooter.JSON`（同上，数据为 `FooterLinks`） |
 | 其他参数 | 同名的区块参数直接传入（AppName、HomeUrl、LogoUrl、LogoAlt、ActiveItem、ActionLabel、ActionUrl、ActionVariant、Fluid、FooterTitle、FooterDescription、ContactUrl、FeedbackUrl、FaqUrl、SitemapUrl、PrivacyUrl、TermsUrl、CopyrightLiner） |
 
 JS 代码：

@@ -10,7 +10,7 @@
  "rules": [
   "Every block, structure, client action and the theme is Public",
   "Every block lists both scripts as Required Scripts, in this order",
-  "Render is one JavaScript node with jsInputs as its inputs and renderJs as its code",
+  "Render runs one JSON Serialize node per entry in serializeNodes (JSONSerialize() is not available in expressions), then one JavaScript node with jsInputs as its inputs and renderJs as its code",
   "Destroy is one JavaScript node with RootId = Root.Id",
   "All event inputs are Text"
  ],
@@ -521,7 +521,7 @@
     {
      "name": "MenuItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(MenuItems)"
+     "value": "SerializeMenuItems.JSON"
     },
     {
      "name": "ActiveItem",
@@ -561,7 +561,7 @@
     {
      "name": "FooterLinksJSON",
      "type": "Text",
-     "value": "JSONSerialize(FooterLinks)"
+     "value": "SerializeFooterLinks.JSON"
     },
     {
      "name": "ContactUrl",
@@ -601,6 +601,18 @@
    ],
    "renderJs": "SGDSLayout.renderSkipLink($parameters.SkipHostId, $parameters.MainId);\nSGDSLayout.renderHeader($parameters.HeaderId, {\n  AppName: $parameters.AppName,\n  HomeUrl: $parameters.HomeUrl,\n  LogoUrl: $parameters.LogoUrl,\n  LogoAlt: $parameters.LogoAlt,\n  MenuItems: $parameters.MenuItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  ActionLabel: $parameters.ActionLabel,\n  ActionUrl: $parameters.ActionUrl,\n  ActionVariant: $parameters.ActionVariant,\n  Fluid: $parameters.Fluid,\n  onAction: function () { $actions.TriggerActionClick(); }\n});\nSGDSLayout.renderFooter($parameters.FooterId, {\n  Title: $parameters.FooterTitle,\n  Description: $parameters.FooterDescription,\n  Links: $parameters.FooterLinksJSON,\n  ContactUrl: $parameters.ContactUrl,\n  FeedbackUrl: $parameters.FeedbackUrl,\n  FaqUrl: $parameters.FaqUrl,\n  SitemapUrl: $parameters.SitemapUrl,\n  PrivacyUrl: $parameters.PrivacyUrl,\n  TermsUrl: $parameters.TermsUrl,\n  CopyrightLiner: $parameters.CopyrightLiner\n});",
    "destroyJs": "",
+   "serializeNodes": [
+    {
+     "name": "SerializeMenuItems",
+     "input": "MenuItems",
+     "output": "SerializeMenuItems.JSON"
+    },
+    {
+     "name": "SerializeFooterLinks",
+     "input": "FooterLinks",
+     "output": "SerializeFooterLinks.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerActionClick",
@@ -821,7 +833,7 @@
     {
      "name": "OptionsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Options)"
+     "value": "SerializeOptions.JSON"
     },
     {
      "name": "IsRequired",
@@ -916,11 +928,18 @@
    ],
    "renderJs": "SGDSForms.render($parameters.RootId, {\n  Type: $parameters.Type,\n  Label: $parameters.Label,\n  Value: $parameters.Value,\n  HintText: $parameters.HintText,\n  Placeholder: $parameters.Placeholder,\n  Options: $parameters.OptionsJSON,\n  IsRequired: $parameters.IsRequired,\n  IsDisabled: $parameters.IsDisabled,\n  IsReadOnly: $parameters.IsReadOnly,\n  IsMultiple: $parameters.IsMultiple,\n  Min: $parameters.Min,\n  Max: $parameters.Max,\n  Step: $parameters.Step,\n  MinLength: $parameters.MinLength,\n  MaxLength: $parameters.MaxLength,\n  Rows: $parameters.Rows,\n  Pattern: $parameters.Pattern,\n  PatternMessage: $parameters.PatternMessage,\n  RequiredMessage: $parameters.RequiredMessage,\n  ErrorMessage: $parameters.ErrorMessage,\n  Accept: $parameters.Accept,\n  MaxFileMB: $parameters.MaxFileMB,\n  Autocomplete: $parameters.Autocomplete,\n  Size: $parameters.Size\n}, {\n  onChange: function (value) { $actions.TriggerChange(value); },\n  onBlur: function () { $actions.TriggerBlur(); },\n  onFiles: function (value) { $actions.TriggerFilesChange(value); }\n});",
    "destroyJs": "SGDSForms.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeOptions",
+     "input": "Options",
+     "output": "SerializeOptions.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerChange",
-     "input": "Value",
-     "does": "Trigger Event OnChange"
+     "input": "NewValue",
+     "does": "Trigger Event OnChange with Value = NewValue"
     },
     {
      "name": "TriggerBlur",
@@ -929,8 +948,8 @@
     },
     {
      "name": "TriggerFilesChange",
-     "input": "FilesJSON",
-     "does": "Trigger Event OnFilesChange"
+     "input": "NewFilesJSON",
+     "does": "Trigger Event OnFilesChange with FilesJSON = NewFilesJSON"
     }
    ],
    "lifecycle": {
@@ -1099,6 +1118,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"button\", {\n  Label: $parameters.Label,\n  Variant: $parameters.Variant,\n  Tone: $parameters.Tone,\n  Size: $parameters.Size,\n  IconLeft: $parameters.IconLeft,\n  IconRight: $parameters.IconRight,\n  Url: $parameters.Url,\n  IsNewTab: $parameters.IsNewTab,\n  IsDisabled: $parameters.IsDisabled,\n  IsLoading: $parameters.IsLoading,\n  IsFullWidth: $parameters.IsFullWidth,\n  AriaLabel: $parameters.AriaLabel\n}, {\n  Click: function () { $actions.TriggerClick(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerClick",
@@ -1228,6 +1248,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"iconbutton\", {\n  Icon: $parameters.Icon,\n  AriaLabel: $parameters.AriaLabel,\n  Variant: $parameters.Variant,\n  Tone: $parameters.Tone,\n  Size: $parameters.Size,\n  Url: $parameters.Url,\n  IsDisabled: $parameters.IsDisabled,\n  IsLoading: $parameters.IsLoading\n}, {\n  Click: function () { $actions.TriggerClick(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerClick",
@@ -1340,6 +1361,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"link\", {\n  Label: $parameters.Label,\n  Url: $parameters.Url,\n  IsNewTab: $parameters.IsNewTab,\n  Size: $parameters.Size,\n  Tone: $parameters.Tone,\n  IconRight: $parameters.IconRight,\n  IsDisabled: $parameters.IsDisabled\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -1416,7 +1438,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "Variant",
@@ -1441,11 +1463,18 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"dropdown\", {\n  Label: $parameters.Label,\n  Items: $parameters.ItemsJSON,\n  Variant: $parameters.Variant,\n  Size: $parameters.Size,\n  IsAlignedRight: $parameters.IsAlignedRight,\n  IsDisabled: $parameters.IsDisabled\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerSelect",
-     "input": "Value",
-     "does": "Trigger Event OnSelect"
+     "input": "NewValue",
+     "does": "Trigger Event OnSelect with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -1494,7 +1523,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "Size",
@@ -1504,11 +1533,18 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"overflowmenu\", {\n  Items: $parameters.ItemsJSON,\n  Size: $parameters.Size\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerSelect",
-     "input": "Value",
-     "does": "Trigger Event OnSelect"
+     "input": "NewValue",
+     "does": "Trigger Event OnSelect with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -1572,6 +1608,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"icon\", {\n  Icon: $parameters.Icon,\n  Size: $parameters.Size,\n  AriaLabel: $parameters.AriaLabel\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -1662,6 +1699,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"badge\", {\n  Label: $parameters.Label,\n  Variant: $parameters.Variant,\n  IsOutlined: $parameters.IsOutlined,\n  Icon: $parameters.Icon,\n  IsDismissible: $parameters.IsDismissible\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerClose",
@@ -1719,6 +1757,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"statusdot\", {\n  Tone: $parameters.Tone,\n  Icon: $parameters.Icon\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -1825,6 +1864,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"avatar\", {\n  Name: $parameters.Name,\n  Initials: $parameters.Initials,\n  ImageUrl: $parameters.ImageUrl,\n  Size: $parameters.Size,\n  Tone: $parameters.Tone,\n  IsOutlined: $parameters.IsOutlined,\n  Url: $parameters.Url\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -1866,7 +1906,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "IsOutlined",
@@ -1876,6 +1916,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"avatargroup\", {\n  Items: $parameters.ItemsJSON,\n  IsOutlined: $parameters.IsOutlined\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -1927,6 +1974,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"divider\", {\n  Orientation: $parameters.Orientation,\n  Thickness: $parameters.Thickness\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -1996,7 +2044,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "IsStacked",
@@ -2011,6 +2059,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"descriptionlist\", {\n  Title: $parameters.Title,\n  Description: $parameters.Description,\n  Items: $parameters.ItemsJSON,\n  IsStacked: $parameters.IsStacked,\n  IsBordered: $parameters.IsBordered\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2052,7 +2107,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "Size",
@@ -2062,6 +2117,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"iconlist\", {\n  Items: $parameters.ItemsJSON,\n  Size: $parameters.Size\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2084,7 +2146,7 @@
      "name": "RowsJSON",
      "type": "Text",
      "default": "",
-     "description": "JSONSerialize() of any list; each column's Key picks an attribute"
+     "description": "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"
     },
     {
      "name": "HasBorder",
@@ -2115,7 +2177,7 @@
     {
      "name": "ColumnsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Columns)"
+     "value": "SerializeColumns.JSON"
     },
     {
      "name": "RowsJSON",
@@ -2135,6 +2197,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"table\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  HasBorder: $parameters.HasBorder,\n  HasHeaderBackground: $parameters.HasHeaderBackground\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeColumns",
+     "input": "Columns",
+     "output": "SerializeColumns.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2157,7 +2226,7 @@
      "name": "RowsJSON",
      "type": "Text",
      "default": "",
-     "description": "JSONSerialize() of any list; each column's Key picks an attribute"
+     "description": "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"
     },
     {
      "name": "RowKey",
@@ -2251,7 +2320,7 @@
     {
      "name": "ColumnsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Columns)"
+     "value": "SerializeColumns.JSON"
     },
     {
      "name": "RowsJSON",
@@ -2266,7 +2335,7 @@
     {
      "name": "RowActionsJSON",
      "type": "Text",
-     "value": "JSONSerialize(RowActions)"
+     "value": "SerializeRowActions.JSON"
     },
     {
      "name": "IsSelectable",
@@ -2306,26 +2375,38 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"datatable\", {\n  Columns: $parameters.ColumnsJSON,\n  RowsJSON: $parameters.RowsJSON,\n  RowKey: $parameters.RowKey,\n  RowActions: $parameters.RowActionsJSON,\n  IsSelectable: $parameters.IsSelectable,\n  PageSize: $parameters.PageSize,\n  IsServerSide: $parameters.IsServerSide,\n  TotalCount: $parameters.TotalCount,\n  CurrentPage: $parameters.CurrentPage,\n  IsLoading: $parameters.IsLoading,\n  EmptyText: $parameters.EmptyText\n}, {\n  PageChange: function (value) { $actions.TriggerPageChange(value); },\n  Sort: function (value) { $actions.TriggerSort(value); },\n  SelectionChange: function (value) { $actions.TriggerSelectionChange(value); },\n  RowAction: function (value) { $actions.TriggerRowAction(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeColumns",
+     "input": "Columns",
+     "output": "SerializeColumns.JSON"
+    },
+    {
+     "name": "SerializeRowActions",
+     "input": "RowActions",
+     "output": "SerializeRowActions.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerPageChange",
-     "input": "Value",
-     "does": "Trigger Event OnPageChange"
+     "input": "NewValue",
+     "does": "Trigger Event OnPageChange with Value = NewValue"
     },
     {
      "name": "TriggerSort",
-     "input": "Value",
-     "does": "Trigger Event OnSort"
+     "input": "NewValue",
+     "does": "Trigger Event OnSort with Value = NewValue"
     },
     {
      "name": "TriggerSelectionChange",
-     "input": "Value",
-     "does": "Trigger Event OnSelectionChange"
+     "input": "NewValue",
+     "does": "Trigger Event OnSelectionChange with Value = NewValue"
     },
     {
      "name": "TriggerRowAction",
-     "input": "Value",
-     "does": "Trigger Event OnRowAction"
+     "input": "NewValue",
+     "does": "Trigger Event OnRowAction with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -2455,6 +2536,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"alert\", {\n  Title: $parameters.Title,\n  Message: $parameters.Message,\n  Variant: $parameters.Variant,\n  IsOutlined: $parameters.IsOutlined,\n  IsDismissible: $parameters.IsDismissible,\n  IsOpen: $parameters.IsOpen\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerClose",
@@ -2520,7 +2602,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "IsOpen",
@@ -2540,6 +2622,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"systembanner\", {\n  Items: $parameters.ItemsJSON,\n  IsOpen: $parameters.IsOpen,\n  IsDismissible: $parameters.IsDismissible,\n  IsFluid: $parameters.IsFluid\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerClose",
@@ -2619,6 +2708,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"spinner\", {\n  Label: $parameters.Label,\n  Size: $parameters.Size,\n  Tone: $parameters.Tone,\n  Orientation: $parameters.Orientation\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2692,6 +2782,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"progressbar\", {\n  Value: $parameters.Value,\n  Label: $parameters.Label,\n  AriaLabel: $parameters.AriaLabel,\n  Variant: $parameters.Variant\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2765,6 +2856,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"skeleton\", {\n  Rows: $parameters.Rows,\n  Width: $parameters.Width,\n  Height: $parameters.Height,\n  BorderRadius: $parameters.BorderRadius\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2829,6 +2921,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"tooltip\", {\n  Text: $parameters.Text,\n  Placement: $parameters.Placement\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2864,11 +2957,18 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     }
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"breadcrumb\", {\n  Items: $parameters.ItemsJSON\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -2959,11 +3059,12 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"pagination\", {\n  TotalCount: $parameters.TotalCount,\n  PageSize: $parameters.PageSize,\n  CurrentPage: $parameters.CurrentPage,\n  Variant: $parameters.Variant,\n  Size: $parameters.Size\n}, {\n  PageChange: function (value) { $actions.TriggerPageChange(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerPageChange",
-     "input": "Value",
-     "does": "Trigger Event OnPageChange"
+     "input": "NewValue",
+     "does": "Trigger Event OnPageChange with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -3024,7 +3125,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "ActiveStep",
@@ -3044,11 +3145,18 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"stepper\", {\n  Items: $parameters.ItemsJSON,\n  ActiveStep: $parameters.ActiveStep,\n  Orientation: $parameters.Orientation,\n  IsClickable: $parameters.IsClickable\n}, {\n  StepChange: function (value) { $actions.TriggerStepChange(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerStepChange",
-     "input": "Value",
-     "does": "Trigger Event OnStepChange"
+     "input": "NewValue",
+     "does": "Trigger Event OnStepChange with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -3097,7 +3205,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "ActiveItem",
@@ -3112,6 +3220,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"sidenav\", {\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  IsSticky: $parameters.IsSticky\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -3171,7 +3286,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "ActiveItem",
@@ -3191,11 +3306,18 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"sidebar\", {\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem,\n  Title: $parameters.Title,\n  IsCollapsed: $parameters.IsCollapsed\n}, {\n  Select: function (value) { $actions.TriggerSelect(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerSelect",
-     "input": "Value",
-     "does": "Trigger Event OnSelect"
+     "input": "NewValue",
+     "does": "Trigger Event OnSelect with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -3249,7 +3371,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "ActiveItem",
@@ -3259,6 +3381,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"subnav\", {\n  Title: $parameters.Title,\n  Items: $parameters.ItemsJSON,\n  ActiveItem: $parameters.ActiveItem\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -3305,11 +3434,18 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     }
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"tableofcontents\", {\n  Title: $parameters.Title,\n  Items: $parameters.ItemsJSON\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -3388,7 +3524,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "ActiveTab",
@@ -3413,11 +3549,18 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"tabs\", {\n  Items: $parameters.ItemsJSON,\n  ActiveTab: $parameters.ActiveTab,\n  Variant: $parameters.Variant,\n  Orientation: $parameters.Orientation,\n  Density: $parameters.Density\n}, {\n  Change: function (value) { $actions.TriggerChange(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [
     {
      "name": "TriggerChange",
-     "input": "Value",
-     "does": "Trigger Event OnChange"
+     "input": "NewValue",
+     "does": "Trigger Event OnChange with Value = NewValue"
     }
    ],
    "lifecycle": {
@@ -3635,6 +3778,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"card\", {\n  Type: $parameters.Type,\n  Title: $parameters.Title,\n  Subtitle: $parameters.Subtitle,\n  Description: $parameters.Description,\n  ImageUrl: $parameters.ImageUrl,\n  ImageAlt: $parameters.ImageAlt,\n  Icon: $parameters.Icon,\n  LinkLabel: $parameters.LinkLabel,\n  Url: $parameters.Url,\n  IsStretchedLink: $parameters.IsStretchedLink,\n  Orientation: $parameters.Orientation,\n  IsTinted: $parameters.IsTinted,\n  HasNoBorder: $parameters.HasNoBorder\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -3752,6 +3896,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"modal\", {\n  IsOpen: $parameters.IsOpen,\n  Title: $parameters.Title,\n  Description: $parameters.Description,\n  Size: $parameters.Size,\n  IsStatic: $parameters.IsStatic\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerClose",
@@ -3886,6 +4031,7 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"drawer\", {\n  IsOpen: $parameters.IsOpen,\n  Title: $parameters.Title,\n  Description: $parameters.Description,\n  Size: $parameters.Size,\n  Placement: $parameters.Placement,\n  IsStatic: $parameters.IsStatic\n}, {\n  Close: function () { $actions.TriggerClose(); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerClose",
@@ -3939,7 +4085,7 @@
     {
      "name": "ItemsJSON",
      "type": "Text",
-     "value": "JSONSerialize(Items)"
+     "value": "SerializeItems.JSON"
     },
     {
      "name": "IsMultiple",
@@ -3954,6 +4100,13 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"accordion\", {\n  Items: $parameters.ItemsJSON,\n  IsMultiple: $parameters.IsMultiple,\n  Variant: $parameters.Variant\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [
+    {
+     "name": "SerializeItems",
+     "input": "Items",
+     "output": "SerializeItems.JSON"
+    }
+   ],
    "clientActions": [],
    "lifecycle": {
     "OnReady": "Render",
@@ -4038,11 +4191,12 @@
    ],
    "renderJs": "SGDSBlocks.render($parameters.RootId, \"accordionitem\", {\n  Title: $parameters.Title,\n  IsOpen: $parameters.IsOpen,\n  IsDisabled: $parameters.IsDisabled\n}, {\n  Toggle: function (value) { $actions.TriggerToggle(value); }\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
+   "serializeNodes": [],
    "clientActions": [
     {
      "name": "TriggerToggle",
-     "input": "Value",
-     "does": "Trigger Event OnToggle"
+     "input": "NewValue",
+     "does": "Trigger Event OnToggle with Value = NewValue"
     }
    ],
    "lifecycle": {
