@@ -132,7 +132,7 @@ function sidebarLayoutSpec() {
         box("HeaderHost", "", [], { role: "banner" }),
         box("MenuButtonHost", "sgds:md:hidden sgds:border-b sgds:border-default sgds:px-component-sm sgds:py-component-xs")]),
       box("Body", "sgds:relative sgds:flex sgds:flex-row sgds:flex-1 sgds:overflow-hidden", [
-        box("SidebarHost", "sgds:flex-none sgds:h-full"),
+        box("SidebarHost", "sgds:flex-none sgds:flex"),
         box("Page", "sgds:flex sgds:flex-col sgds:flex-1 sgds:min-w-0 sgds:overflow-y-auto", [
           box("MainArea", "sgds-container-sidebar sgds:py-layout-md sgds:flex-1", [ph("MainContent")], { role: "main" }),
           box("FooterHost", "", [], { role: "contentinfo" })])])]),

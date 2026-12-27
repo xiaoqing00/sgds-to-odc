@@ -1170,12 +1170,12 @@
     // Content
     card: {
       block: "SGDS_Card", tag: function (c) { return CARD_TAG[c.Type] || CARD_TAG.basic; }, summary: "Card with a title, text and your own content.",
-      params: [T("Type", "basic", "basic, image, icon or thumbnail"), T("Title", "", "Card title"), T("Subtitle", "", "Small text above the title"), T("Description", "", "Card text"), T("ImageUrl", "", "Picture for basic, image and thumbnail cards"), T("ImageAlt", "", "What the picture shows"), T("Icon", "", "SGDS icon name for basic and icon cards"),
+      params: [T("Type", "basic", "basic, image, icon or thumbnail"), T("Title", "", "Card title"), T("Subtitle", "", "Small text above the title"), T("Description", "", "Card text"), T("ImageUrl", "", "Picture for basic, image and thumbnail cards"), T("ImageAlt", "", "What the picture shows"), T("Icon", "", "SGDS icon name for basic and icon cards"), T("IconSize", "lg", "Icon size for basic and icon cards: sm, md, lg, xl, 2-xl or 3-xl"),
         T("LinkLabel", "", "Link text at the bottom"), T("Url", "", "Link address"), B("IsStretchedLink", false, "Make the whole card open the link", "stretchedLink"), T("Orientation", "vertical", "vertical or horizontal", "orientation"), B("IsTinted", false, "Shaded background", "tinted"), B("HasNoBorder", false, "Hide the border", "hideBorder")],
       slots: { lower: "Content", menu: "Menu", footer: "Footer" },
       children: function (c) {
         var picture = c.ImageUrl && c.Type !== "icon";
-        return [picture ? el("img", { slot: c.Type === "thumbnail" ? "thumbnail" : "image", src: image(c.ImageUrl) }) : c.Icon && el("sgds-icon", { slot: c.Type === "thumbnail" ? "thumbnail" : "icon", name: c.Icon, size: "3-xl" }),
+        return [picture ? el("img", { slot: c.Type === "thumbnail" ? "thumbnail" : "image", src: image(c.ImageUrl) }) : c.Icon && el("sgds-icon", { slot: c.Type === "thumbnail" ? "thumbnail" : "icon", name: c.Icon, size: c.Type === "thumbnail" ? "3-xl" : c.IconSize }),
           c.Subtitle && el("span", { slot: "subtitle" }, [c.Subtitle]), c.Title && el("span", { slot: "title" }, [c.Title]), c.Description && el("span", { slot: "description" }, [c.Description]),
           c.LinkLabel && el("sgds-link", { slot: "footer" }, [link(c, text(c.LinkLabel))])].map(function (n) {
           if (n && n.tagName === "IMG") n.alt = text(c.ImageAlt); // an empty alt marks a decorative picture

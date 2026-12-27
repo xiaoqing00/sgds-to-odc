@@ -239,7 +239,7 @@ Container Root  class="sgds:h-screen sgds:flex sgds:flex-col sgds:overflow-hidde
     Container HeaderHost  role="banner"
     Container MenuButtonHost  class="sgds:md:hidden sgds:border-b sgds:border-default sgds:px-component-sm sgds:py-component-xs"
   Container Body  class="sgds:relative sgds:flex sgds:flex-row sgds:flex-1 sgds:overflow-hidden"
-    Container SidebarHost  class="sgds:flex-none sgds:h-full"
+    Container SidebarHost  class="sgds:flex-none sgds:flex"
     Container Page  class="sgds:flex sgds:flex-col sgds:flex-1 sgds:min-w-0 sgds:overflow-y-auto"
       Container MainArea  class="sgds-container-sidebar sgds:py-layout-md sgds:flex-1"  role="main"
         Placeholder MainContent
@@ -1285,6 +1285,7 @@ Card with a title, text and your own content.
 | ImageUrl | Text |  | Picture for basic, image and thumbnail cards |
 | ImageAlt | Text |  | What the picture shows |
 | Icon | Text |  | SGDS icon name for basic and icon cards |
+| IconSize | Text | `lg` | Icon size for basic and icon cards: sm, md, lg, xl, 2-xl or 3-xl |
 | LinkLabel | Text |  | Link text at the bottom |
 | Url | Text |  | Link address |
 | IsStretchedLink | Boolean | `false` | Make the whole card open the link |
@@ -1313,6 +1314,7 @@ SGDSBlocks.render($parameters.RootId, "card", {
   ImageUrl: $parameters.ImageUrl,
   ImageAlt: $parameters.ImageAlt,
   Icon: $parameters.Icon,
+  IconSize: $parameters.IconSize,
   LinkLabel: $parameters.LinkLabel,
   Url: $parameters.Url,
   IsStretchedLink: $parameters.IsStretchedLink,
