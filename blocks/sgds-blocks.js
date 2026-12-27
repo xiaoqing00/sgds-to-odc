@@ -53,7 +53,7 @@
   function icon(name, slot, size) { return name ? el("sgds-icon", { name: name, slot: slot, size: size }) : null; }
   function link(item, label) {
     var href = pick(item, "Url");
-    return el("a", { href: url(href) || "#", target: truthy(pick(item, "IsNewTab")) ? "_blank" : "", rel: truthy(pick(item, "IsNewTab")) ? "noopener" : "" }, [label || text(pick(item, "Label"))]);
+    return el("a", { href: url(href) || url("#"), target: truthy(pick(item, "IsNewTab")) ? "_blank" : "", rel: truthy(pick(item, "IsNewTab")) ? "noopener" : "" }, [label || text(pick(item, "Label"))]);
   }
   function idOf(item) { return text(pick(item, "Value")) || text(pick(item, "Url")) || text(pick(item, "Label")); }
   function isActive(item, active) {
@@ -205,8 +205,9 @@
       }
     },
     table: {
-      block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
+      block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages. A table that is too wide scrolls inside its own box.",
       params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), T("RowKey", "Id", "Attribute that identifies a row, for example Id or Grant.Id. Needed for buttons"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
+      setup: function (n) { n.responsive = "always"; },
       children: function (c) {
         var cols = parse(c.Columns), key = c.RowKey || "Id";
         return [el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-head", {}, [text(pick(k, "Label"))]); }))].concat(parse(c.RowsJSON).map(function (r) {
@@ -357,12 +358,12 @@
     // Content
     card: {
       block: "SGDS_Card", tag: function (c) { return CARD_TAG[c.Type] || CARD_TAG.basic; }, summary: "Card with a title, text and your own content.",
-      params: [T("Type", "basic", "basic, image, icon or thumbnail"), T("Title", "", "Card title"), T("Subtitle", "", "Small text above the title"), T("Description", "", "Card text"), T("ImageUrl", "", "Picture for basic, image and thumbnail cards"), T("ImageAlt", "", "What the picture shows"), T("Icon", "", "SGDS icon name for basic and icon cards"),
+      params: [T("Type", "basic", "basic, image, icon or thumbnail"), T("Title", "", "Card title"), T("Subtitle", "", "Small text above the title"), T("Description", "", "Card text"), T("ImageUrl", "", "Picture for basic, image and thumbnail cards"), T("ImageAlt", "", "What the picture shows"), T("Icon", "", "SGDS icon name for basic and icon cards"), T("IconSize", "lg", "Icon size for basic and icon cards: sm, md, lg, xl, 2-xl or 3-xl"),
         T("LinkLabel", "", "Link text at the bottom"), T("Url", "", "Link address"), B("IsStretchedLink", false, "Make the whole card open the link", "stretchedLink"), T("Orientation", "vertical", "vertical or horizontal", "orientation"), B("IsTinted", false, "Shaded background", "tinted"), B("HasNoBorder", false, "Hide the border", "hideBorder")],
       slots: { lower: "Content", menu: "Menu", footer: "Footer" },
       children: function (c) {
         var picture = c.ImageUrl && c.Type !== "icon";
-        return [picture ? el("img", { slot: c.Type === "thumbnail" ? "thumbnail" : "image", src: image(c.ImageUrl) }) : c.Icon && el("sgds-icon", { slot: c.Type === "thumbnail" ? "thumbnail" : "icon", name: c.Icon, size: "3-xl" }),
+        return [picture ? el("img", { slot: c.Type === "thumbnail" ? "thumbnail" : "image", src: image(c.ImageUrl) }) : c.Icon && el("sgds-icon", { slot: c.Type === "thumbnail" ? "thumbnail" : "icon", name: c.Icon, size: c.Type === "thumbnail" ? "3-xl" : c.IconSize }),
           c.Subtitle && el("span", { slot: "subtitle" }, [c.Subtitle]), c.Title && el("span", { slot: "title" }, [c.Title]), c.Description && el("span", { slot: "description" }, [c.Description]),
           c.LinkLabel && el("sgds-link", { slot: "footer" }, [link(c, text(c.LinkLabel))])].map(function (n) {
           if (n && n.tagName === "IMG") n.alt = text(c.ImageAlt); // an empty alt marks a decorative picture
@@ -466,7 +467,7 @@
       b.dataset.column = text(pick(col, "Key"));
       return b;
     }
-    if (type === "link") return el("a", { href: url(path(row, text(pick(col, "UrlKey")))) || "#" }, [v]);
+    if (type === "link") return el("a", { href: url(path(row, text(pick(col, "UrlKey")))) || url("#") }, [v]);
     return v;
   }
 

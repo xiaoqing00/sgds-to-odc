@@ -50,14 +50,18 @@
   // Turns a link value into a safe href.
   // - Bare screen names ("Apply", "./") resolve against the app root, so they
   //   work whether the current address ends in a slash or not.
-  // - Absolute paths, #anchors, ?queries and full URLs pass through.
+  // - Absolute paths and full URLs pass through.
+  // - #anchors and ?queries stay on this screen. ODC pages have a <base>
+  //   address, so a plain "#x" would open the app's root instead.
   // - Script URLs (javascript:, data:, vbscript:) become "#".
   function url(u, base) {
     if (u === undefined || u === null) return "";
     u = String(u).trim();
     if (!u) return "";
-    if (/^(javascript|data|vbscript):/i.test(u.replace(/[\s\u0000-\u001f]/g, ""))) return "#";
-    if (/^([a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(u)) return u;
+    if (/^(javascript|data|vbscript):/i.test(u.replace(/[\s\u0000-\u001f]/g, ""))) u = "#";
+    if (u.charAt(0) === "#") return location.pathname + location.search + u;
+    if (u.charAt(0) === "?") return location.pathname + u;
+    if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(u)) return u;
     if (u.indexOf("./") === 0) u = u.slice(2);
     return (base || appBase()) + u;
   }
@@ -147,13 +151,13 @@
           nav.appendChild(groups[g]);
         }
         groups[g].appendChild(
-          el("sgds-dropdown-item", {}, [el("a", { href: url(pick(it, "Url"), base) || "#", text: pick(it, "Label") })])
+          el("sgds-dropdown-item", {}, [el("a", { href: url(pick(it, "Url"), base) || url("#"), text: pick(it, "Label") })])
         );
         if (isActive(it, c.ActiveItem)) groups[g].setAttribute("active", "");
       } else {
         nav.appendChild(
           el("sgds-mainnav-item", { active: isActive(it, c.ActiveItem) }, [
-            el("a", { href: url(pick(it, "Url"), base) || "#", text: pick(it, "Label") })
+            el("a", { href: url(pick(it, "Url"), base) || url("#"), text: pick(it, "Label") })
           ])
         );
       }
@@ -199,12 +203,12 @@
       tone: c.IsSidebar ? "neutral" : "",
       layout: c.IsSidebar ? "sidebar" : "",
       copyrightliner: c.CopyrightLiner || "Government of Singapore",
-      contacthref: url(c.ContactUrl, base) || "#",
-      feedbackhref: url(c.FeedbackUrl, base) || "#",
+      contacthref: url(c.ContactUrl, base) || url("#"),
+      feedbackhref: url(c.FeedbackUrl, base) || url("#"),
       faqhref: url(c.FaqUrl, base),
       sitemaphref: url(c.SitemapUrl, base),
-      privacyhref: url(c.PrivacyUrl, base) || "#",
-      termsofusehref: url(c.TermsUrl, base) || "#"
+      privacyhref: url(c.PrivacyUrl, base) || url("#"),
+      termsofusehref: url(c.TermsUrl, base) || url("#")
     });
     if (c.Title) footer.appendChild(el("h3", { slot: "title", text: c.Title }));
     if (c.Description) footer.appendChild(el("span", { slot: "description", text: c.Description }));
@@ -216,7 +220,7 @@
         cols[col] = el("sgds-footer-item", { slot: "items" }, [el("div", { slot: "title", text: col })]);
         footer.appendChild(cols[col]);
       }
-      cols[col].appendChild(el("sgds-link", {}, [el("a", { href: url(pick(l, "Url"), base) || "#", text: pick(l, "Label") })]));
+      cols[col].appendChild(el("sgds-link", {}, [el("a", { href: url(pick(l, "Url"), base) || url("#"), text: pick(l, "Label") })]));
     });
     h.appendChild(footer);
     return footer;

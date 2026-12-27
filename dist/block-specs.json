@@ -911,7 +911,7 @@
        {
         "widget": "Container",
         "name": "SidebarHost",
-        "class": "sgds:flex-none sgds:h-full",
+        "class": "sgds:flex-none sgds:flex",
         "children": []
        },
        {
@@ -2670,7 +2670,7 @@
   {
    "name": "SGDS_Table",
    "category": "Display",
-   "summary": "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
+   "summary": "Simple table for a short list. Use SGDS_DataTable for sorting and pages. A table that is too wide scrolls inside its own box.",
    "inputs": [
     {
      "name": "Columns",
@@ -4197,6 +4197,12 @@
      "description": "SGDS icon name for basic and icon cards"
     },
     {
+     "name": "IconSize",
+     "type": "Text",
+     "default": "lg",
+     "description": "Icon size for basic and icon cards: sm, md, lg, xl, 2-xl or 3-xl"
+    },
+    {
      "name": "LinkLabel",
      "type": "Text",
      "default": "",
@@ -4326,6 +4332,11 @@
      "value": "Icon"
     },
     {
+     "name": "IconSize",
+     "type": "Text",
+     "value": "IconSize"
+    },
+    {
      "name": "LinkLabel",
      "type": "Text",
      "value": "LinkLabel"
@@ -4356,7 +4367,7 @@
      "value": "HasNoBorder"
     }
    ],
-   "renderJs": "SGDSBlocks.render($parameters.RootId, \"card\", {\n  Type: $parameters.Type,\n  Title: $parameters.Title,\n  Subtitle: $parameters.Subtitle,\n  Description: $parameters.Description,\n  ImageUrl: $parameters.ImageUrl,\n  ImageAlt: $parameters.ImageAlt,\n  Icon: $parameters.Icon,\n  LinkLabel: $parameters.LinkLabel,\n  Url: $parameters.Url,\n  IsStretchedLink: $parameters.IsStretchedLink,\n  Orientation: $parameters.Orientation,\n  IsTinted: $parameters.IsTinted,\n  HasNoBorder: $parameters.HasNoBorder\n});",
+   "renderJs": "SGDSBlocks.render($parameters.RootId, \"card\", {\n  Type: $parameters.Type,\n  Title: $parameters.Title,\n  Subtitle: $parameters.Subtitle,\n  Description: $parameters.Description,\n  ImageUrl: $parameters.ImageUrl,\n  ImageAlt: $parameters.ImageAlt,\n  Icon: $parameters.Icon,\n  IconSize: $parameters.IconSize,\n  LinkLabel: $parameters.LinkLabel,\n  Url: $parameters.Url,\n  IsStretchedLink: $parameters.IsStretchedLink,\n  Orientation: $parameters.Orientation,\n  IsTinted: $parameters.IsTinted,\n  HasNoBorder: $parameters.HasNoBorder\n});",
    "destroyJs": "SGDSBlocks.destroy($parameters.RootId);",
    "serializeNodes": [],
    "clientActions": [],

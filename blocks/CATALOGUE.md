@@ -27,6 +27,10 @@ Blocks look empty in ODC Studio; the components appear when the app runs. Every 
 | daterange | `yyyy-mm-dd;yyyy-mm-dd` |
 | file | use OnFilesChange |
 
+### Links
+
+A Url can be a screen name (`Requests`), a full address, or `#section` for a place on this screen. Outside these blocks, ODC opens `#section` on the app's root address, so in your own links write the screen name too, for example `Requests#section`.
+
 ### Tables
 
 In your screen, run a **JSON Serialize** node on the list, for example `GetGrants.List`, and pass its `JSON` output as `RowsJSON`. A column's Key is the attribute name in that JSON, with a dot for nested records, for example `Grant.Name`. If the node offers it, turn on the option to serialize default values; otherwise zeros and False show as blank cells.
@@ -235,7 +239,7 @@ Container Root  class="sgds:h-screen sgds:flex sgds:flex-col sgds:overflow-hidde
     Container HeaderHost  role="banner"
     Container MenuButtonHost  class="sgds:md:hidden sgds:border-b sgds:border-default sgds:px-component-sm sgds:py-component-xs"
   Container Body  class="sgds:relative sgds:flex sgds:flex-row sgds:flex-1 sgds:overflow-hidden"
-    Container SidebarHost  class="sgds:flex-none sgds:h-full"
+    Container SidebarHost  class="sgds:flex-none sgds:flex"
     Container Page  class="sgds:flex sgds:flex-col sgds:flex-1 sgds:min-w-0 sgds:overflow-y-auto"
       Container MainArea  class="sgds-container-sidebar sgds:py-layout-md sgds:flex-1"  role="main"
         Placeholder MainContent
@@ -770,7 +774,7 @@ Destroy: `SGDSBlocks.destroy($parameters.RootId);`
 
 ### SGDS_Table
 
-Simple table for a short list. Use SGDS_DataTable for sorting and pages.
+Simple table for a short list. Use SGDS_DataTable for sorting and pages. A table that is too wide scrolls inside its own box.
 
 | Input | Type | Default | Use |
 |---|---|---|---|
@@ -1281,6 +1285,7 @@ Card with a title, text and your own content.
 | ImageUrl | Text |  | Picture for basic, image and thumbnail cards |
 | ImageAlt | Text |  | What the picture shows |
 | Icon | Text |  | SGDS icon name for basic and icon cards |
+| IconSize | Text | `lg` | Icon size for basic and icon cards: sm, md, lg, xl, 2-xl or 3-xl |
 | LinkLabel | Text |  | Link text at the bottom |
 | Url | Text |  | Link address |
 | IsStretchedLink | Boolean | `false` | Make the whole card open the link |
@@ -1309,6 +1314,7 @@ SGDSBlocks.render($parameters.RootId, "card", {
   ImageUrl: $parameters.ImageUrl,
   ImageAlt: $parameters.ImageAlt,
   Icon: $parameters.Icon,
+  IconSize: $parameters.IconSize,
   LinkLabel: $parameters.LinkLabel,
   Url: $parameters.Url,
   IsStretchedLink: $parameters.IsStretchedLink,
