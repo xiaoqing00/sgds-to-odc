@@ -53,7 +53,7 @@
   function icon(name, slot, size) { return name ? el("sgds-icon", { name: name, slot: slot, size: size }) : null; }
   function link(item, label) {
     var href = pick(item, "Url");
-    return el("a", { href: url(href) || "#", target: truthy(pick(item, "IsNewTab")) ? "_blank" : "", rel: truthy(pick(item, "IsNewTab")) ? "noopener" : "" }, [label || text(pick(item, "Label"))]);
+    return el("a", { href: url(href) || url("#"), target: truthy(pick(item, "IsNewTab")) ? "_blank" : "", rel: truthy(pick(item, "IsNewTab")) ? "noopener" : "" }, [label || text(pick(item, "Label"))]);
   }
   function idOf(item) { return text(pick(item, "Value")) || text(pick(item, "Url")) || text(pick(item, "Label")); }
   function isActive(item, active) {
@@ -205,8 +205,9 @@
       }
     },
     table: {
-      block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
+      block: "SGDS_Table", tag: "sgds-table", summary: "Simple table for a short list. Use SGDS_DataTable for sorting and pages. A table that is too wide scrolls inside its own box.",
       params: [L("Columns", "SGDS_Column", "Columns to show"), T("RowsJSON", "", "JSON text of any list, from a JSON Serialize node; each column's Key picks an attribute"), T("RowKey", "Id", "Attribute that identifies a row, for example Id or Grant.Id. Needed for buttons"), B("HasBorder", false, "Add borders", "tableBorder"), B("HasHeaderBackground", false, "Shade the header row", "headerBackground")],
+      setup: function (n) { n.responsive = "always"; },
       children: function (c) {
         var cols = parse(c.Columns), key = c.RowKey || "Id";
         return [el("sgds-table-row", {}, cols.map(function (k) { return el("sgds-table-head", {}, [text(pick(k, "Label"))]); }))].concat(parse(c.RowsJSON).map(function (r) {
@@ -466,7 +467,7 @@
       b.dataset.column = text(pick(col, "Key"));
       return b;
     }
-    if (type === "link") return el("a", { href: url(path(row, text(pick(col, "UrlKey")))) || "#" }, [v]);
+    if (type === "link") return el("a", { href: url(path(row, text(pick(col, "UrlKey")))) || url("#") }, [v]);
     return v;
   }
 

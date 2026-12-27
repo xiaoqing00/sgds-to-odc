@@ -27,6 +27,10 @@ Blocks look empty in ODC Studio; the components appear when the app runs. Every 
 | daterange | `yyyy-mm-dd;yyyy-mm-dd` |
 | file | use OnFilesChange |
 
+### Links
+
+A Url can be a screen name (`Requests`), a full address, or `#section` for a place on this screen. Outside these blocks, ODC opens `#section` on the app's root address, so in your own links write the screen name too, for example `Requests#section`.
+
 ### Tables
 
 In your screen, run a **JSON Serialize** node on the list, for example `GetGrants.List`, and pass its `JSON` output as `RowsJSON`. A column's Key is the attribute name in that JSON, with a dot for nested records, for example `Grant.Name`. If the node offers it, turn on the option to serialize default values; otherwise zeros and False show as blank cells.
@@ -770,7 +774,7 @@ Destroy: `SGDSBlocks.destroy($parameters.RootId);`
 
 ### SGDS_Table
 
-Simple table for a short list. Use SGDS_DataTable for sorting and pages.
+Simple table for a short list. Use SGDS_DataTable for sorting and pages. A table that is too wide scrolls inside its own box.
 
 | Input | Type | Default | Use |
 |---|---|---|---|

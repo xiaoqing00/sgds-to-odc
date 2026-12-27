@@ -2670,7 +2670,7 @@
   {
    "name": "SGDS_Table",
    "category": "Display",
-   "summary": "Simple table for a short list. Use SGDS_DataTable for sorting and pages.",
+   "summary": "Simple table for a short list. Use SGDS_DataTable for sorting and pages. A table that is too wide scrolls inside its own box.",
    "inputs": [
     {
      "name": "Columns",
