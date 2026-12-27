@@ -7,7 +7,7 @@ For anyone building screens in ODC Studio with the **SGDS Web Components** libra
 
 **On this page:** [The idea](#1-the-idea-in-one-minute) · [Set up an app](#2-set-up-an-app-once-per-app) · [How Home is built](#3-how-home-is-built) · [Make a new page](#4-make-a-new-portal-page) · [Recipes](#5-recipes) · [Page widths](#6-place-blocks-side-by-side) · [Which block to use](#7-which-block-to-use) · [Problems](#8-when-something-looks-wrong) · [Update the library](#9-update-the-library-safely) · [Icon names](#10-icon-names)
 
-> **What was checked.** Section 3 was read from the published Home screen on library 0.4.0. Input names were checked against the catalogue. The steps for adding and updating a library follow the OutSystems documentation. The other ODC Studio steps, and the recipes marked _not on Home_, have not been tried in Studio, so labels may differ slightly.
+> **What was checked.** Section 3 was read from the published Home screen and its app model, on library 0.4.0. Input names were checked against the catalogue. The steps for adding and updating a library follow the OutSystems documentation. The other ODC Studio steps, and the recipes marked _not on Home_, have not been tried in Studio, so labels may differ slightly.
 
 ## 1. The idea in one minute
 
@@ -16,6 +16,8 @@ For anyone building screens in ODC Studio with the **SGDS Web Components** libra
 3. Some blocks have **placeholders**, where you drop your own widgets. `SGDS_Card` has Content, Menu and Footer.
 4. You arrange blocks with ordinary Containers and SGDS **Style Classes**.
 5. **Blocks look empty in ODC Studio.** Publish and open the app in a browser to see them.
+
+An input you leave empty uses the default in the catalogue.
 
 Text inputs need quotes: `"My requests"`. Yes/no inputs take `True` or `False`.
 
@@ -68,7 +70,21 @@ So Home uses only **three SGDS blocks**: `SGDS_SidebarLayout`, `SGDS_Card` and `
 | TermsUrl, SitemapUrl | `"PortalHome#terms-of-use"`, `"PortalHome#sitemap"` |
 | IsFooterHidden | `False` |
 
-The three lists are local variables on the screen, filled when it opens. Some of the side menu entries:
+The three lists are local variables on the screen: `MenuItemList` (list of `SGDS_MenuItem`), `ProfileItemList` and `SidebarItemList` (lists of `SGDS_Item`). The screen's **OnInitialize** action fills them:
+
+1. One **JSON Deserialize** node for each list. Its JSON is the text below, and its data type is the list, for example `SGDS_Item List`.
+2. One **Assign** at the end, for example `SidebarItemList = JSONDeserializeSidebar.Data`.
+
+```json
+[
+  {"Group":"","Label":"Home","Value":"home","Icon":"house","Url":"PortalHome#home","Description":""},
+  {"Group":"Governance","Label":"Approvals","Value":"approvals","Icon":"shield-tick","Url":"PortalHome#approvals","Description":"3"}
+]
+```
+
+In an ODC expression, put this text inside quotes and write every `"` in it twice.
+
+No events are set on the frame. Every entry navigates with its Url. Some of the side menu entries:
 
 | Group | Label | Value | Icon | Url | Description |
 |---|---|---|---|---|---|
@@ -130,13 +146,30 @@ The same block with different inputs. Each card is in a Container with `sgds-col
 
 Each row has the attributes `Task`, `Url`, `Product`, `Due`, `Status` and `Tone`. **Key** says which attribute a column shows. **UrlKey** and **ToneKey** say which attributes hold the link and the badge colour (`warning`, `primary` or `neutral` here).
 
-`PortalHomeContent` fills these in its **OnInitialize** action. Two JSON Deserialize nodes turn sample text into the lists `Columns` and `Tasks`, then a **JSON Serialize** node turns `Tasks` into `TasksJson`. **All of Home's data is sample text**, so replace it when you connect a database.
+`PortalHomeContent` has three local variables: `Columns` (list of `SGDS_Column`), `Tasks` (list of `PortalTask`, a structure in the app with those six Text attributes) and `TasksJson` (Text). Its **OnInitialize** action fills them in this order:
+
+1. JSON Deserialize the column text, then assign it to `Columns`.
+2. JSON Deserialize the sample rows, then assign them to `Tasks`.
+3. **JSON Serialize** `Tasks`, then assign `TasksJson = JSONSerializeTasks.JSON`.
+
+The column text, ready to adapt:
+
+```json
+[
+  {"Key":"Task","Label":"Task","Type":"link","UrlKey":"Url"},
+  {"Key":"Product","Label":"Product","Type":"text"},
+  {"Key":"Due","Label":"Due","Type":"text"},
+  {"Key":"Status","Label":"Status","Type":"badge","ToneKey":"Tone","IsSolid":true}
+]
+```
+
+**All of Home's data is sample text.** To show real data, replace steps 2 and 3 with the table recipe in [section 5](#5-recipes).
 
 ### Headings and text
 
-There is no SGDS block for these. Home uses the **HTML Element** widget with SGDS classes:
+There is no SGDS block for these. Home uses the **HTML Element** widget. Set its Tag, and add an attribute named `class` with these values:
 
-| Element | Tag | Style Classes |
+| Element | Tag | `class` |
 |---|---|---|
 | Page title | `h1` | `sgds:text-heading-xl sgds:font-bold sgds:text-heading-default sgds:mt-layout-sm sgds:mb-component-sm` |
 | Intro | `p` | `sgds:text-body-lg sgds:text-body-default sgds:mb-layout-sm` |
@@ -283,7 +316,7 @@ All 37 blocks. The [catalogue](../blocks/CATALOGUE.md) has the inputs of each.
 | Table has headers but no rows | `RowsJSON` is empty. Run JSON Serialize **after** the data is fetched |
 | Table cells are blank | Key must match the attribute name exactly, including capitals and dots |
 | Card link text is missing | `IsStretchedLink` is True, so the whole card is the link |
-| `#section` link opens the wrong page | In your own links outside the blocks, write the screen name too: `MyRequests#section` |
+| "This application does not contain a default entry" | The link went to the app's root address, and this app has no default screen. In your own links outside the blocks, write the screen name too: `MyRequests#section`, not `#section`. Links inside the blocks handle this themselves |
 | Side menu does not highlight the page | `ActiveSidebarItem` must equal the entry's Value |
 | Cards are not side by side | The column Container must be directly inside the `sgds-grid` Container |
 | Page reloads when a block link is clicked | This is how block links work. For in-app navigation, use `SGDS_Button` with OnClick |
@@ -295,8 +328,9 @@ Both mistakes below have already happened in this project.
 1. **Open the library fresh in ODC Studio before you edit it.** Publishing from a copy that was already open dropped newer blocks.
 2. **When you update a script, replace its whole content.** Select everything first, then paste. It was once pasted in twice. Do not delete the script and add it again, because the blocks lose their link to it.
 3. Publish the library, then use **Release Library**. Apps can only use released versions.
-4. Open the app. ODC Studio offers the library update; review and accept it, then publish the app.
-5. Check one page that uses the blocks in a browser.
+4. Wait about 5 minutes. In this project a new version took 4 to 5 minutes to reach the app.
+5. Open the app. ODC Studio offers the library update; review and accept it, then publish the app.
+6. Check one page that uses the blocks in a browser.
 
 Do not change a block just for one screen, because every app that uses it would change too. Use its inputs and placeholders, or wrap it in a block of your own.
 
