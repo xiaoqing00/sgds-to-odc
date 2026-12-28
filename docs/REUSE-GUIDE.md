@@ -1,5 +1,7 @@
 # How to reuse the SGDS blocks in ODC
 
+> **Changed:** for buttons, links, form fields, tables, cards and other parts that ODC already has, use the native widget now, not the block. See [Native widgets](NATIVE-WIDGETS.md). The page frame and the other 12 blocks listed there still work as described below.
+
 For anyone building screens in ODC Studio with the **SGDS Web Components** library. It shows how the portal Home screen was built, then how to use the same blocks on your own screens.
 
 - Every block with all its inputs: [block catalogue](../blocks/CATALOGUE.md)
