@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
+import postcss from "postcss";
 import { writeCatalogue } from "./blocks/catalogue.mjs";
 
 const require = createRequire(import.meta.url);
@@ -243,9 +244,27 @@ const files = {
   "sgds-fouc.css": banner("SGDS hide-until-defined (prevents flash of unstyled web components)") + fouc,
   "sgds-reboot.css": banner("SGDS reboot (OPTIONAL — may restyle OutSystems UI; kept in @layer base so OSUI wins)") + `@layer base {\n${reboot}}\n`,
 };
+// SGDS look for ODC's own widgets (native/sgds-native.css explains the two steps)
+const NATIVE_PREFIX = ":root:root:root";
+const iconUrl = name => {
+  const js = fs.readFileSync(path.join(PKG_DIR, "components/Icon/icons", `${name}.js`), "utf8");
+  const svg = js.match(/<svg[\s\S]*<\/svg>/)[0].replace(/\s+/g, " ").replace(/> </g, "><").replace(/currentColor/g, "black");
+  return `url('data:image/svg+xml,${svg.replace(/#/g, "%23")}')`;
+};
+const native = postcss.parse(
+  fs.readFileSync(path.resolve("native/sgds-native.css"), "utf8").replace(/url\("sgds-icon:([\w-]+)"\)/g, (_, name) => iconUrl(name))
+);
+native.walkRules(rule => {
+  rule.selectors = rule.selectors.map(s => (s === ":root" ? NATIVE_PREFIX : s.startsWith("html ") ? s : `${NATIVE_PREFIX} ${s}`));
+});
+const usedTokens = [...native.toString().matchAll(/var\((--sgds-[\w-]+)/g)].map(m => m[1]);
+const missing = [...new Set(usedTokens)].filter(t => !tokenNames.has(t) && !native.toString().includes(`${t}:`));
+if (missing.length) throw new Error("native/sgds-native.css uses unknown SGDS tokens: " + missing.join(", "));
+files["sgds-native.css"] = banner("SGDS look for ODC's own widgets") + native.toString();
+
 files["sgds-odc.css"] =
-  banner("SGDS all-in-one: tokens + grid + utilities + fouc + page layout") +
-  [files["sgds-tokens.css"], files["sgds-grid.css"], files["sgds-utilities.css"], files["sgds-fouc.css"], fs.readFileSync(path.resolve("layout/sgds-layout.css"), "utf8")].join("\n");
+  banner("SGDS all-in-one: tokens + grid + utilities + fouc + page layout + native widgets") +
+  [files["sgds-tokens.css"], files["sgds-grid.css"], files["sgds-utilities.css"], files["sgds-fouc.css"], fs.readFileSync(path.resolve("layout/sgds-layout.css"), "utf8"), files["sgds-native.css"]].join("\n");
 
 for (const [name, rel] of Object.entries(variants)) {
   const css = fs.readFileSync(path.join(PKG_DIR, "themes", rel), "utf8");

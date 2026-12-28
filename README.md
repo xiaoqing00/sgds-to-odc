@@ -4,6 +4,8 @@ This project builds a version of the [Singapore Government Design System](https:
 
 **Building a screen?** Read the [reuse guide](docs/REUSE-GUIDE.md): how the portal Home screen uses these blocks, and how to use them on your own screens.
 
+> **Building screens?** Use ODC's own widgets, which the theme styles as SGDS, and blocks only where ODC has no matching widget. See [which to use](docs/NATIVE-WIDGETS.md).
+
 ## What you get
 
 - **37 blocks** covering the SGDS component set: two page layouts (with and without a side menu), one form field block with 18 input types, buttons, menus, cards, tables, dialogs, navigation and messages.
@@ -16,10 +18,11 @@ This project builds a version of the [Singapore Government Design System](https:
 
 | File | Size | Use |
 |---|---|---|
-| **`sgds-odc.css`** | ~346 KB | **The theme.** Tokens, grid, utilities, FOUC fix and page layout in one file |
+| **`sgds-odc.css`** | ~393 KB | **The theme.** Tokens, grid, utilities, FOUC fix, page layout and native widget styles in one file |
 | **`sgds-web-components.umd.min.js`** | ~815 KB | **Script 1.** SGDS's own components |
 | **`sgds-odc.js`** | ~68 KB | **Script 2.** The code behind the blocks |
 | **`block-specs.json`** | ~90 KB | Block definitions for tools |
+| `sgds-native.css` | ~48 KB | SGDS look for ODC's own widgets, already in `sgds-odc.css`. On its own for adding to a theme that has an earlier build |
 | `sgds-tokens.css`, `sgds-grid.css`, `sgds-utilities.css`, `sgds-fouc.css` | | The parts of `sgds-odc.css`, if you want only some |
 | `sgds-utilities-responsive.css` | ~330 KB | *Optional* responsive spacing and sizing, e.g. `sgds:md:p-lg` |
 | `sgds-reboot.css` | ~10 KB | *Optional* base element styles. They can restyle OutSystems UI, so test first |
