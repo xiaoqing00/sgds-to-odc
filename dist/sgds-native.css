@@ -7,7 +7,7 @@
      OutSystems UI whichever stylesheet loads last (rules starting with `html` are left alone);
    - turns an "sgds-icon:…" address into that icon from the SGDS package.
 
-   Class names cover OutSystems UI 2.28 to 3.0. Classes starting `sgds-` are
+   Class names cover OutSystems UI 2.28 to 3.1.1. Classes starting `sgds-` are
    ours: type them in a widget's Style Classes. */
 
 /* ---- OutSystems UI theme colours, for anything not styled below ---- */
@@ -110,6 +110,12 @@
   display: inline-flex;
   vertical-align: middle;
 }
+:root:root:root .btn [data-block*="Icon"] > div,
+:root:root:root .tag [data-block*="Icon"] > div,
+:root:root:root a[data-link]:not(.btn) [data-block*="Icon"] > div { display: inline-flex; }
+/* ODC sets pre-wrap on every Expression, which breaks fixed-height controls */
+:root:root:root .btn [data-expression],
+:root:root:root .tag [data-expression] { white-space: nowrap; }
 /* Icon-only button: add this class and give the button an aria-label */
 :root:root:root .btn.sgds-icon-only {
   min-width: 0;
@@ -144,6 +150,10 @@
 }
 :root:root:root .btn[disabled]::after { content: none; }
 :root:root:root .btn + .btn { margin-inline-start: var(--sgds-gap-md); }
+/* On phones OutSystems UI stacks buttons at full width */
+:root:root:root .phone .layout:not(.layout-native) .btn + .btn { margin-inline-start: 0; }
+/* A row with a gap class already spaces its buttons */
+:root:root:root [class*="gap-"]:not([class*="row-gap-"], [class*="gap-y-"]) > .btn + .btn, :root:root:root .phone .layout:not(.layout-native) [class*="gap-"]:not([class*="col-gap-"], [class*="column-gap-"], [class*="gap-x-"]) > .btn + .btn { margin: 0; }
 
 /* ---- Link ----
    `html` keeps these weaker than the pattern rules below. Menus keep their own look. */
@@ -315,7 +325,9 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
   box-shadow: var(--sgds-native-shadow);
   padding-block: var(--sgds-form-menu-padding-y);
 }
-/* OutSystems UI leaves 24px under a form field: move it below the message */
+/* OutSystems UI leaves 24px under a form field, but not under a radio group */
+:root:root:root .form [data-radio-group] { margin-block-end: var(--sgds-spacer-7); }
+/* With an error, that space goes below the message */
 :root:root:root .form .form-control.not-valid:has(+ .validation-message) { margin-block-end: 0; }
 :root:root:root .form .form-control.not-valid + span.validation-message { margin-block-end: var(--sgds-spacer-7); }
 :root:root:root .dropdown-container .dropdown-popup-row,
@@ -596,7 +608,9 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
   align-items: center;
   box-sizing: border-box;
   min-width: var(--sgds-dimension-24);
-  max-width: var(--sgds-dimension-192);
+  /* SGDS stops at 192px and shows the rest in a tooltip. Tag has no tooltip, so
+     use the SGDS full-width setting: show it all, and cut only at the container. */
+  max-width: 100%;
   height: var(--sgds-dimension-24);
   min-height: 0;
   padding: 0 calc(var(--sgds-padding-xs) + var(--sgds-padding-3-xs));
@@ -609,6 +623,12 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
   line-height: var(--sgds-line-height-3-xs);
   white-space: nowrap;
 }
+:root:root:root .tag > :not([data-block*="Icon"]) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root:root:root .tag > [data-block*="Icon"] { flex-shrink: 0; }
 :root:root:root .tag.background-green,
 :root:root:root .tag.background-success { --t-bg: var(--sgds-success-surface-default); }
 :root:root:root .tag.background-red,
@@ -770,7 +790,6 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
   display: flex;
   flex-direction: column;
   gap: var(--sgds-density-gap-lg);
-  height: 100%;
   padding: var(--sgds-density-padding-xl);
   background: var(--sgds-surface-default);
   border: var(--sgds-border-width-1) solid var(--sgds-border-color-muted);
@@ -780,6 +799,11 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
   overflow: visible;
   transition: box-shadow 0.3s ease;
 }
+/* Same height for cards in a row. Only when the card is alone in its block or
+   link: next to other content, 100% would push it out over what follows. */
+:root:root:root [data-block] > .card:only-child:not(form),
+:root:root:root a[data-link] > .card:only-child,
+:root:root:root a[data-link] > [data-block]:only-child { height: 100%; }
 :root:root:root .card.sgds-no-border { border-color: transparent; }
 :root:root:root .card.sgds-tinted { background: color-mix(in srgb, var(--sgds-bg-translucent-subtle) 50%, transparent); }
 :root:root:root a[data-link]:hover .card { box-shadow: 0 0 1px 0 rgba(14, 14, 14, 0.12), 0 8px 16px 0 rgba(14, 14, 14, 0.12); }

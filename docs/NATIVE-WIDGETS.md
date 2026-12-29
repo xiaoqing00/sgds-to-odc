@@ -57,6 +57,7 @@ Classes below go in the widget's **Style Classes**. The app needs no CSS of its 
 | Alert | No title or close button. Put a bold Text first for a title |
 | Pagination | Adds "1 to 10 of 50 items", and arrows come from ODC's icon set |
 | Message (toast) | Icon comes from ODC, and it appears at the top centre |
+| Tag | A label too long for its container ends in "…", with no tooltip. SGDS cuts at 192px and shows the rest in a tooltip |
 | Badge, Tabs | No icon input. Put an SGDS_Icon beside the text |
 
 ## Where the CSS lives
