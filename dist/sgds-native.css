@@ -150,6 +150,10 @@
 }
 :root:root:root .btn[disabled]::after { content: none; }
 :root:root:root .btn + .btn { margin-inline-start: var(--sgds-gap-md); }
+/* On phones OutSystems UI stacks buttons at full width */
+:root:root:root .phone .layout:not(.layout-native) .btn + .btn { margin-inline-start: 0; }
+/* A row with a gap class already spaces its buttons */
+:root:root:root [class*="gap-"]:not([class*="row-gap-"], [class*="gap-y-"]) > .btn + .btn, :root:root:root .phone .layout:not(.layout-native) [class*="gap-"]:not([class*="col-gap-"], [class*="column-gap-"], [class*="gap-x-"]) > .btn + .btn { margin: 0; }
 
 /* ---- Link ----
    `html` keeps these weaker than the pattern rules below. Menus keep their own look. */
