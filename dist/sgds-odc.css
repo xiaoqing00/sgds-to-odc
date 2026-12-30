@@ -1908,6 +1908,10 @@ body {
   --color-background-raised: var(--sgds-surface-default);
   --color-background-input: var(--sgds-form-surface-default);
   --border-radius-soft: var(--sgds-border-radius-md);
+  /* The SGDS header sits at 400, above OutSystems UI's popup and sidebar (300).
+     Move both to the SGDS modal layer, and what opens on top of them above that. */
+  --layer-global-off-canvas: var(--sgds-z-index-modal);
+  --layer-global-instant-interaction: calc(var(--sgds-z-index-modal) + 100);
   --sgds-native-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.14);
   --sgds-native-hover-outline: var(--sgds-form-border-width-emphasis) solid var(--sgds-border-color-emphasis);
 }
@@ -2680,7 +2684,7 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
    link: next to other content, 100% would push it out over what follows. */
 :root:root:root [data-block] > .card:only-child:not(form),
 :root:root:root a[data-link] > .card:only-child,
-:root:root:root a[data-link] > [data-block]:only-child { height: 100%; }
+:root:root:root a[data-link]:not(.btn) > [data-block]:only-child:has(.card) { height: 100%; }
 :root:root:root .card.sgds-no-border { border-color: transparent; }
 :root:root:root .card.sgds-tinted { background: color-mix(in srgb, var(--sgds-bg-translucent-subtle) 50%, transparent); }
 :root:root:root a[data-link]:hover .card { box-shadow: 0 0 1px 0 rgba(14, 14, 14, 0.12), 0 8px 16px 0 rgba(14, 14, 14, 0.12); }
@@ -2852,6 +2856,11 @@ html a[data-link]:not(.btn):not(:where(nav *, .app-menu *, .osui-submenu *)):hov
 
 /* ---- Popup, used as the SGDS modal ---- */
 :root:root:root .popup-backdrop { background-color: var(--sgds-bg-overlay); }
+/* A searchable Dropdown's list opens at the end of the page. OutSystems UI before
+   version 3 gives it a fixed layer that would be under the popup. */
+:root:root:root body > .vscomp-dropbox-wrapper .vscomp-dropbox-container:not(.has--custom-z-index) {
+  z-index: var(--layer-global-instant-interaction) !important;
+}
 :root:root:root .popup-dialog {
   box-sizing: border-box;
   max-width: var(--sgds-dimension-640);
