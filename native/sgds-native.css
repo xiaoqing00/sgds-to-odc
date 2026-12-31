@@ -1398,10 +1398,13 @@ a.osui-section-index-item,
   align-self: flex-start;
 }
 
-/* SGDS_Layout and SGDS_SystemBanner over the full page width */
+/* SGDS_Masthead, SGDS_Mainnav and SGDS_SystemBanner over the full page width.
+   sgds-sidebar-page is for a page with a side menu; SGDS_Footer then also takes
+   its light look (see renderFooter in layout/sgds-layout.js). */
+.sgds-sidebar-page,
 .sgds-full-width { --sgds-header-max-width: none; }
 
-/* SGDS_Layout and SGDS_SidebarLayout: outline look for the header button */
+/* SGDS_Mainnav: outline look for the header button */
 .sgds-header-action-outline .btn.sgds-layout__action {
   --b-bg: transparent;
   --b-hover: var(--sgds-primary-bg-translucent);

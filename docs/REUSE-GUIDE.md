@@ -9,10 +9,10 @@ For anyone building screens in ODC Studio with the **SGDS Web Components** libra
 ## 1. The three rules
 
 1. **If ODC has the widget, use it.** The theme gives it the SGDS look. For a button, use ODC's Button and set its Style Classes to `sgds-btn-primary`.
-2. **If ODC doesn't have it, use an SGDS block.** There are 13, for example the page frame with the government masthead and footer.
+2. **If ODC doesn't have it, use an SGDS block.** There are 14, for example the page frame with the government masthead and footer.
 3. **Colours and sizes are classes from the theme**, never block inputs or widget properties.
 
-[Native widgets](NATIVE-WIDGETS.md) lists which widget and class to use for each SGDS component. The [block catalogue](../blocks/CATALOGUE.md) lists the 13 blocks and their inputs.
+[Native widgets](NATIVE-WIDGETS.md) lists which widget and class to use for each SGDS component. The [block catalogue](../blocks/CATALOGUE.md) lists the blocks and their inputs.
 
 Blocks look empty in ODC Studio. Publish and open the app in a browser to see them. Text inputs need quotes: `"My requests"`.
 
@@ -24,24 +24,14 @@ Blocks look empty in ODC Studio. Publish and open the app in a browser to see th
 
 ## 3. The page frame
 
-Use `SGDS_SidebarLayout` for internal tools and `SGDS_Layout` for pages without a side menu. Put your page into the **MainContent** placeholder.
-
-| Input | Example |
-|---|---|
-| AppName, HomeUrl | `"IT portal"`, `"PortalHome"` |
-| MenuItems | Links in the header: a list of `SGDS_MenuItem` |
-| SidebarItems | Side menu: a list of `SGDS_Item` |
-| ActiveSidebarItem | The Value of this page's entry, for example `"requests"` |
-| ProfileName, ProfileText, ProfileItems | The signed-in person and their menu |
+Build it once in your app from `SGDS_Masthead`, `SGDS_Mainnav`, `SGDS_Sidebar` and `SGDS_Footer`. [Build your app's page layout](PAGE-LAYOUT.md) has the widget tree to copy. Every page then uses that layout and adds only its own content.
 
 Side menu entries:
 
 - Entries with the same **Group** sit under one heading.
 - **Description** is the small count badge.
-- **Value** is the entry's unique name. `ActiveSidebarItem` must match it exactly to highlight the page.
+- **Value** is the entry's unique name. The side menu's `ActiveItem` must match it exactly to highlight the page.
 - **Url** is a screen name, such as `"MyRequests"`.
-
-**Tip:** put the frame and its lists into one block of your own with an input `ActivePage` and one placeholder. Every page then shares the same menu.
 
 ## 4. Recipes
 
@@ -102,7 +92,7 @@ For space below a section, Home uses `sgds:mb-layout-md`. All classes are in [`u
 | Icon is missing | The name is wrong. Copy one from [section 8](#8-icon-names) |
 | A look class on a Container does nothing | It must be on the Container around the block, or further out |
 | "This application does not contain a default entry" | The link went to the app's root address. Write the screen name too: `MyRequests#section`, not `#section`. Links inside the blocks handle this themselves |
-| Side menu does not highlight the page | `ActiveSidebarItem` must equal the entry's Value |
+| Side menu does not highlight the page | `ActiveItem` must equal the entry's Value |
 | Items are not side by side | The column Container must be directly inside the `sgds-grid` Container |
 
 ## 7. Update the library safely

@@ -67,6 +67,14 @@ Inputs: `ContainerId` Text (Id of the Container or Form)
 SGDSForms.reset($parameters.ContainerId);
 ```
 
+### SGDS_ToggleSidebar
+
+Opens or closes the side menu (SGDS_Sidebar). Call it from the menu button that shows on small screens.
+
+```js
+SGDSLayout.toggleSidebar();
+```
+
 ### SGDS_SetNightMode
 
 Turns night colours on or off and remembers the choice in this browser.
@@ -79,9 +87,109 @@ SGDSLayout.setNightMode($parameters.IsNight);
 
 ## Blocks
 
+### SGDS_Masthead
+
+SGDS component sgds-masthead: the Singapore Government banner at the top of every page. It also adds the skip link, which goes to the Container with the attribute role = "main".
+
+No inputs.
+
+```text
+Container Root
+```
+
+Render:
+
+```js
+SGDSLayout.renderMasthead($parameters.RootId);
+```
+
+### SGDS_Mainnav
+
+SGDS component sgds-mainnav: logo or name, main navigation, a button and the profile menu. On small screens it folds into a menu button.
+
+| Input | Type | Default | Use |
+|---|---|---|---|
+| AppName | Text |  | Service name, shown when there is no logo |
+| HomeUrl | Text | `./` | Address of the logo link |
+| LogoUrl | Text |  | Logo picture |
+| LogoAlt | Text |  | Logo text for screen readers |
+| MenuItems | SGDS_MenuItem List |  | Main navigation |
+| ActiveItem | Text |  | Label or Url of this page |
+| ActionLabel | Text |  | Button at the right, for example Log in |
+| ActionUrl | Text |  | Button address. Empty = OnActionClick fires |
+| ProfileName | Text |  | Signed-in person, shown at the right of the header. Empty = no profile menu |
+| ProfileText | Text |  | Second line, for example role or division |
+| ProfileItems | SGDS_Item List |  | Profile menu: Label and Url. Without Url, OnProfileSelect fires |
+
+Events: `OnActionClick` The header button was clicked and ActionUrl is empty; `OnProfileSelect(Value)` Value (or Label) of a profile item without a Url
+
+```text
+Container Root
+```
+
+Render:
+
+```js
+SGDSLayout.renderMainnav($parameters.RootId, {
+  AppName: $parameters.AppName,
+  HomeUrl: $parameters.HomeUrl,
+  LogoUrl: $parameters.LogoUrl,
+  LogoAlt: $parameters.LogoAlt,
+  MenuItems: $parameters.MenuItemsJSON,
+  ActiveItem: $parameters.ActiveItem,
+  ActionLabel: $parameters.ActionLabel,
+  ActionUrl: $parameters.ActionUrl,
+  ProfileName: $parameters.ProfileName,
+  ProfileText: $parameters.ProfileText,
+  ProfileItems: $parameters.ProfileItemsJSON,
+  onAction: function () { $actions.TriggerActionClick(); },
+  onProfile: function (value) { $actions.TriggerProfileSelect(value); }
+});
+```
+
+Destroy: `SGDSLayout.destroyMainnav($parameters.RootId);`
+
+### SGDS_Footer
+
+SGDS component sgds-footer: service details, link columns and the required links. Light when it is inside a Container with the class sgds-sidebar-page.
+
+| Input | Type | Default | Use |
+|---|---|---|---|
+| Title | Text |  | Footer title |
+| Description | Text |  | Footer text |
+| Links | SGDS_FooterLink List |  | Footer link columns |
+| ContactUrl | Text | `#` | Contact link |
+| FeedbackUrl | Text | `#` | Feedback link |
+| PrivacyUrl | Text | `#` | Privacy statement link |
+| TermsUrl | Text | `#` | Terms of use link |
+| FaqUrl | Text |  | Optional FAQ link |
+| SitemapUrl | Text |  | Optional sitemap link |
+| CopyrightLiner | Text | `Government of Singapore` | Copyright owner |
+
+```text
+Container Root
+```
+
+Render:
+
+```js
+SGDSLayout.renderFooter($parameters.RootId, {
+  Title: $parameters.Title,
+  Description: $parameters.Description,
+  Links: $parameters.LinksJSON,
+  ContactUrl: $parameters.ContactUrl,
+  FeedbackUrl: $parameters.FeedbackUrl,
+  PrivacyUrl: $parameters.PrivacyUrl,
+  TermsUrl: $parameters.TermsUrl,
+  FaqUrl: $parameters.FaqUrl,
+  SitemapUrl: $parameters.SitemapUrl,
+  CopyrightLiner: $parameters.CopyrightLiner
+});
+```
+
 ### SGDS_Layout
 
-Page frame: skip link, masthead, main navigation, page areas and footer.
+Older: use SGDS_Masthead, SGDS_Mainnav and SGDS_Footer in a layout of your app instead. Page frame: skip link, masthead, main navigation, page areas and footer.
 
 | Input | Type | Default | Use |
 |---|---|---|---|
@@ -161,7 +269,7 @@ SGDSLayout.renderFooter($parameters.FooterId, {
 
 ### SGDS_SidebarLayout
 
-Page frame with a side menu, for internal tools and dashboards: skip link, masthead, main navigation, side menu, page content and light footer. The page content scrolls on its own. On small screens a button opens the side menu.
+Older: use SGDS_Masthead, SGDS_Mainnav, SGDS_Sidebar and SGDS_Footer in a layout of your app instead. Page frame with a side menu, for internal tools and dashboards: skip link, masthead, main navigation, side menu, page content and light footer. The page content scrolls on its own. On small screens a button opens the side menu.
 
 | Input | Type | Default | Use |
 |---|---|---|---|
@@ -533,7 +641,7 @@ Main side menu for internal tools and dashboards; can shrink to icons.
 Events: `OnSelect(Value)` Value of the chosen item
 
 ```text
-Container Root
+Container Root  class="sgds:flex sgds:h-full"
 ```
 
 Render:

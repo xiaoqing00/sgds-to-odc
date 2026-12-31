@@ -39,7 +39,7 @@ const ON_PROFILE = { name: "OnProfileSelect", input: "Value", description: "Valu
 
 const LAYOUT = {
   name: "SGDS_Layout",
-  summary: "Page frame: skip link, masthead, main navigation, page areas and footer.",
+  summary: "Older: use SGDS_Masthead, SGDS_Mainnav and SGDS_Footer in a layout of your app instead. Page frame: skip link, masthead, main navigation, page areas and footer.",
   inputs: [
     T("AppName", "Service name, shown when there is no logo"), T("HomeUrl", "Address of the logo link", "./"), T("LogoUrl", "Logo picture"), T("LogoAlt", "Logo text for screen readers"),
     L("MenuItems", "SGDS_MenuItem", "Main navigation"), T("ActiveItem", "Label or Url of this page"), T("ActionLabel", "Button at the right, for example Log in"), T("ActionUrl", "Button address. Empty = OnActionClick fires"),
@@ -54,7 +54,7 @@ const LAYOUT = {
 // The same page frame for internal tools, in the SGDS "With sidebar" layout.
 const SIDEBAR_LAYOUT = {
   name: "SGDS_SidebarLayout",
-  summary: "Page frame with a side menu, for internal tools and dashboards: skip link, masthead, main navigation, side menu, page content and light footer. The page content scrolls on its own. On small screens a button opens the side menu.",
+  summary: "Older: use SGDS_Masthead, SGDS_Mainnav, SGDS_Sidebar and SGDS_Footer in a layout of your app instead. Page frame with a side menu, for internal tools and dashboards: skip link, masthead, main navigation, side menu, page content and light footer. The page content scrolls on its own. On small screens a button opens the side menu.",
   inputs: [
     L("SidebarItems", "SGDS_Item", "Side menu: Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading. Description = badge text, for example 3"),
     T("ActiveSidebarItem", "Value of this page"), T("SidebarLabel", "Name of the side menu for screen readers", "Sidebar navigation"), T("MenuLabel", "Text on the button that opens the side menu on small screens", "Menu"),
@@ -62,6 +62,25 @@ const SIDEBAR_LAYOUT = {
   ],
   events: [{ name: "OnSidebarSelect", input: "Value", description: "Value of the chosen side menu item" }, ...LAYOUT.events],
   placeholders: ["MainContent"]
+};
+
+// The three SGDS page parts as separate blocks. An app arranges them in its own layout.
+const strip = p => ({ ...p, name: p.name.replace(/^Footer/, "") });
+const MASTHEAD = {
+  name: "SGDS_Masthead",
+  summary: "SGDS component sgds-masthead: the Singapore Government banner at the top of every page. It also adds the skip link, which goes to the Container with the attribute role = \"main\".",
+  inputs: [], events: [], placeholders: []
+};
+const MAINNAV = {
+  name: "SGDS_Mainnav",
+  summary: "SGDS component sgds-mainnav: logo or name, main navigation, a button and the profile menu. On small screens it folds into a menu button.",
+  inputs: LAYOUT.inputs.slice(0, LAYOUT.inputs.findIndex(p => p.name === "FooterTitle")),
+  events: LAYOUT.events, placeholders: []
+};
+const FOOTER_BLOCK = {
+  name: "SGDS_Footer",
+  summary: "SGDS component sgds-footer: service details, link columns and the required links. Light when it is inside a Container with the class sgds-sidebar-page.",
+  inputs: LAYOUT.inputs.slice(MAINNAV.inputs.length).map(strip), events: [], placeholders: []
 };
 
 const isList = p => p.type.endsWith(" List");
@@ -98,6 +117,15 @@ const FOOTER = { Title: "FooterTitle", Description: "FooterDescription", Links: 
 const headerJs = sidebar => `SGDSLayout.renderHeader($parameters.HeaderId, {\n${HEADER.map(n => `  ${n}: $parameters.${["MenuItems", "ProfileItems"].includes(n) ? `${n}JSON` : n}`).join(",\n")},${sidebar ? "\n  IsSidebar: true," : ""}\n  onAction: function () { $actions.TriggerActionClick(); },\n  onProfile: ${call(ON_PROFILE)}\n});`;
 const footerJs = sidebar => `SGDSLayout.renderFooter($parameters.FooterId, {\n${Object.entries(FOOTER).map(([k, v]) => `  ${k}: $parameters.${v}`).join(",\n")}${sidebar ? ",\n  IsSidebar: true,\n  IsHidden: $parameters.IsFooterHidden" : ""}\n});`;
 const skipJs = "SGDSLayout.renderSkipLink($parameters.SkipHostId, $parameters.MainId);";
+
+function partSpecs() {
+  const part = (b, fn, body, destroyJs) => finish({ ...b, category: "Layout", tree: root(), jsInputs: jsInputs(b.inputs, [["RootId", "Root.Id"]]), renderJs: `SGDSLayout.${fn}($parameters.RootId${body});`, destroyJs });
+  return [
+    part(MASTHEAD, "renderMasthead", "", ""),
+    part(MAINNAV, "renderMainnav", `, {\n${configLines(MAINNAV.inputs)},\n  onAction: ${call(MAINNAV.events[0])},\n  onProfile: ${call(ON_PROFILE)}\n}`, "SGDSLayout.destroyMainnav($parameters.RootId);"),
+    part(FOOTER_BLOCK, "renderFooter", `, {\n${configLines(FOOTER_BLOCK.inputs)}\n}`, "")
+  ];
+}
 
 function layoutSpec() {
   return finish({ ...LAYOUT, category: "Layout",
@@ -137,7 +165,7 @@ const CATEGORY = { Display: ["icon", "statusdot", "avatargroup", "descriptionlis
 function blockSpec(type, s, category) {
   const inputs = s.params.map(([name, t, def, description]) => ({ name, type: t, default: def, description }));
   const events = Object.entries(s.events || {}).map(([name, e]) => ({ name: `On${name}`, input: e.value ? "Value" : "", description: e.desc || "" }));
-  return finish({ name: s.block, category, summary: s.summary, inputs, events, placeholders: [], tree: root(), jsInputs: jsInputs(inputs, [["RootId", "Root.Id"]]),
+  return finish({ name: s.block, category, summary: s.summary, inputs, events, placeholders: [], tree: type === "sidebar" ? { ...root(), class: "sgds:flex sgds:h-full" } : root(), jsInputs: jsInputs(inputs, [["RootId", "Root.Id"]]),
     renderJs: `SGDSBlocks.render($parameters.RootId, "${type}", {\n${configLines(inputs)}\n}${events.length ? `, {\n${events.map(e => `  ${e.name.slice(2)}: ${call(e)}`).join(",\n")}\n}` : ""});`,
     destroyJs: "SGDSBlocks.destroy($parameters.RootId);" });
 }
@@ -145,6 +173,7 @@ function blockSpec(type, s, category) {
 const ACTIONS = [
   { name: "SGDS_ValidateForm", description: "Checks every SGDS_Field inside a Container, shows the messages and moves focus to the first problem. ODC's Form.Valid does not include fields inside blocks, so call this too when a form has an SGDS_Field.", inputs: [["ContainerId", "Text", "Id of the Container or Form around the fields. Empty = whole page"]], outputs: [["IsValid", "Boolean"], ["ErrorCount", "Integer"], ["FirstError", "Text"]], js: "var r = SGDSForms.validate($parameters.ContainerId);\n$parameters.IsValid = r.IsValid;\n$parameters.ErrorCount = r.ErrorCount;\n$parameters.FirstError = r.FirstError;" },
   { name: "SGDS_ResetForm", description: "Puts every SGDS_Field inside a Container back to its first value.", inputs: [["ContainerId", "Text", "Id of the Container or Form"]], outputs: [], js: "SGDSForms.reset($parameters.ContainerId);" },
+  { name: "SGDS_ToggleSidebar", description: "Opens or closes the side menu (SGDS_Sidebar). Call it from the menu button that shows on small screens.", inputs: [], outputs: [], js: "SGDSLayout.toggleSidebar();" },
   { name: "SGDS_SetNightMode", description: "Turns night colours on or off and remembers the choice in this browser.", inputs: [["IsNight", "Boolean", "True = night"]], outputs: [], js: "SGDSLayout.setNightMode($parameters.IsNight);" }
 ];
 
@@ -155,7 +184,7 @@ export function writeCatalogue(dist, version) {
   const listed = Object.values(CATEGORY).flat();
   const missing = Object.keys(SPEC).filter(k => !listed.includes(k));
   if (missing.length) throw new Error(`Add to CATEGORY in blocks/catalogue.mjs: ${missing.join(", ")}`);
-  const blocks = [layoutSpec(), sidebarLayoutSpec(), fieldSpec(), ...Object.entries(CATEGORY).flatMap(([cat, keys]) => keys.map(k => blockSpec(k, SPEC[k], cat)))];
+  const blocks = [...partSpecs(), layoutSpec(), sidebarLayoutSpec(), fieldSpec(), ...Object.entries(CATEGORY).flatMap(([cat, keys]) => keys.map(k => blockSpec(k, SPEC[k], cat)))];
 
   fs.writeFileSync(path.join(dist, "block-specs.json"), JSON.stringify({
     sgdsVersion: version, theme: ["sgds-odc.css"], scripts: ["sgds-web-components.umd.min.js", "sgds-odc.js"],
@@ -171,8 +200,8 @@ export function writeCatalogue(dist, version) {
   md += `### Value formats for SGDS_Field\n\nA one-time code is the digits typed. A quantity is digits too, for example \`3\`.\n\n`;
   md += `### Links\n\nA Url can be a screen name (\`Requests\`), a full address, or \`#section\` for a place on this screen. Outside these blocks, ODC opens \`#section\` on the app's root address, so in your own links write the screen name too, for example \`Requests#section\`.\n\n`;
   md += `## Structures\n\n` + STRUCTURES.map(s => `**${s.name}**: ${s.description}\n\n${s.attributes.map(([n, t]) => `\`${n}\` ${t}`).join(", ")}\n`).join("\n") + "\n";
-  md += `## Client actions\n\n` + ACTIONS.map(a => `### ${a.name}\n\n${a.description}\n\nInputs: ${a.inputs.map(([n, t, d]) => `\`${n}\` ${t} (${d})`).join("; ")}\n${a.outputs.length ? `\nOutputs: ${a.outputs.map(([n, t]) => `\`${n}\` ${t}`).join(", ")}\n` : ""}\n${code(a.js)}`).join("\n") + "\n";
-  md += `## Blocks\n\n` + blocks.map(b => `### ${b.name}\n\n${b.summary}\n\n| Input | Type | Default | Use |\n|---|---|---|---|\n${b.inputs.map(p => `| ${p.name} | ${p.type} | ${p.default === "" ? "" : `\`${p.default}\``} | ${esc(p.description)} |`).join("\n")}\n\n${b.events.length ? "Events: " + b.events.map(e => `\`${e.name}${e.input ? `(${e.input})` : ""}\`${e.description ? ` ${e.description}` : ""}`).join("; ") + "\n\n" : ""}\`\`\`text\n${treeText(b.tree)}\`\`\`\n\nRender:\n\n${code(b.renderJs)}${b.destroyJs ? `\nDestroy: \`${b.destroyJs}\`\n` : ""}`).join("\n");
+  md += `## Client actions\n\n` + ACTIONS.map(a => `### ${a.name}\n\n${a.description}\n${a.inputs.length ? `\nInputs: ${a.inputs.map(([n, t, d]) => `\`${n}\` ${t} (${d})`).join("; ")}\n` : ""}${a.outputs.length ? `\nOutputs: ${a.outputs.map(([n, t]) => `\`${n}\` ${t}`).join(", ")}\n` : ""}\n${code(a.js)}`).join("\n") + "\n";
+  md += `## Blocks\n\n` + blocks.map(b => `### ${b.name}\n\n${b.summary}\n\n${b.inputs.length ? `| Input | Type | Default | Use |\n|---|---|---|---|\n${b.inputs.map(p => `| ${p.name} | ${p.type} | ${p.default === "" ? "" : `\`${p.default}\``} | ${esc(p.description)} |`).join("\n")}\n\n` : "No inputs.\n\n"}${b.events.length ? "Events: " + b.events.map(e => `\`${e.name}${e.input ? `(${e.input})` : ""}\`${e.description ? ` ${e.description}` : ""}`).join("; ") + "\n\n" : ""}\`\`\`text\n${treeText(b.tree)}\`\`\`\n\nRender:\n\n${code(b.renderJs)}${b.destroyJs ? `\nDestroy: \`${b.destroyJs}\`\n` : ""}`).join("\n");
   fs.writeFileSync(path.resolve("blocks/CATALOGUE.md"), md);
   return blocks.length;
 }
