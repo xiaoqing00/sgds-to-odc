@@ -254,7 +254,10 @@ const iconUrl = name => {
 const native = postcss.parse(
   fs.readFileSync(path.resolve("native/sgds-native.css"), "utf8").replace(/url\("sgds-icon:([\w-]+)"\)/g, (_, name) => iconUrl(name))
 );
+// A Button may carry only sgds-btn-* classes, without ODC's own "btn".
+const ANY_BUTTON = ':is(.btn, [class*="sgds-btn-"])';
 native.walkRules(rule => {
+  rule.selectors = rule.selectors.map(s => s.replace(/\.btn(?![\w-])/g, ANY_BUTTON));
   rule.selectors = rule.selectors.map(s => (s === ":root" ? NATIVE_PREFIX : s.startsWith("html ") ? s : `${NATIVE_PREFIX} ${s}`));
 });
 const usedTokens = [...native.toString().matchAll(/var\((--sgds-[\w-]+)/g)].map(m => m[1]);

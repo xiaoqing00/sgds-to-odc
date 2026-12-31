@@ -112,10 +112,10 @@
 
   /**
    * config = {
-   *   AppName, HomeUrl, LogoUrl, LogoAlt, Fluid (bool),
+   *   AppName, HomeUrl, LogoUrl, LogoAlt,
    *   MenuItems: [{Label, Url, Group}]  (JSON text or array; same Group => dropdown),
    *   ActiveItem: Label or Url of current page,
-   *   ActionLabel, ActionUrl, ActionVariant ("primary"|"outline"),
+   *   ActionLabel, ActionUrl,
    *   onAction: function()   (used when ActionUrl is empty),
    *   ProfileName, ProfileText, ProfileItems: [{Label, Url, Value}],
    *   onProfile: function(value)   (for profile items without a Url),
@@ -139,7 +139,7 @@
       brand = el("a", { slot: "brand", href: home, class: "sgds-layout__brand", text: c.AppName || "App" });
     }
 
-    var nav = el("sgds-mainnav", { brandhref: home, fluid: !!c.Fluid }, [brand]);
+    var nav = el("sgds-mainnav", { brandhref: home, fluid: !!c.IsSidebar }, [brand]);
 
     // group items, keep original order
     var groups = {};
@@ -164,20 +164,16 @@
     });
 
     if (c.ActionLabel) {
-      var btn = el("sgds-button", {
-        slot: "end",
-        variant: c.ActionVariant || "primary",
-        href: url(c.ActionUrl, base),
-        text: c.ActionLabel
-      });
-      if (!c.ActionUrl && typeof c.onAction === "function") {
-        btn.addEventListener("click", function () { h.sgdsOn.onAction(); });
-      }
-      nav.appendChild(btn);
+      // Looks like ODC's own Button: the theme styles both.
+      var btn = c.ActionUrl
+        ? el("a", { class: "sgds-btn-primary sgds-layout__action", href: url(c.ActionUrl, base), text: c.ActionLabel })
+        : el("button", { class: "sgds-btn-primary sgds-layout__action", type: "button", text: c.ActionLabel });
+      if (!c.ActionUrl) btn.addEventListener("click", function () { if (typeof h.sgdsOn.onAction === "function") h.sgdsOn.onAction(); });
+      nav.appendChild(el("div", { slot: "end" }, [btn]));
     }
     if (c.ProfileName || c.ProfileText) nav.appendChild(profile(c, h, base));
 
-    h.appendChild(el("sgds-masthead", { fluid: !!c.Fluid }));
+    h.appendChild(el("sgds-masthead", { fluid: !!c.IsSidebar }));
     h.appendChild(nav);
     return nav;
   }

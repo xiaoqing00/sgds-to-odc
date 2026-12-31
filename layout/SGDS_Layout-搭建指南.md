@@ -59,8 +59,6 @@
 | `ActiveItem` | Text | `""` | 当前页面菜单项的 Label 或 Url，用来高亮 |
 | `ActionLabel` | Text | `""` | 右上角按钮文字，例如 "Log in"；留空就不显示 |
 | `ActionUrl` | Text | `""` | 按钮链接；留空则点击时触发 `OnActionClick` 事件 |
-| `ActionVariant` | Text | `"primary"` | 按钮样式：`"primary"` 或 `"outline"` |
-| `Fluid` | Boolean | `False` | True 时页头占满屏幕宽度 |
 | `FooterTitle` | Text | `""` | 页脚标题 |
 | `FooterDescription` | Text | `""` | 页脚描述 |
 | `FooterLinks` | SGDS_FooterLink List | — | 页脚链接栏 |
@@ -109,7 +107,7 @@ JS 节点的输入参数和赋值：
 | `MainId` | `MainArea.Id` |
 | `MenuJSON` | `SerializeMenu.JSON`（ODC 表达式里没有 `JSONSerialize()`，请在 JS 节点前加一个 JSON Serialize 节点，数据为 `MenuItems`） |
 | `FooterJSON` | `SerializeFooter.JSON`（同上，数据为 `FooterLinks`） |
-| 其他参数 | 同名的区块参数直接传入（AppName、HomeUrl、LogoUrl、LogoAlt、ActiveItem、ActionLabel、ActionUrl、ActionVariant、Fluid、FooterTitle、FooterDescription、ContactUrl、FeedbackUrl、FaqUrl、SitemapUrl、PrivacyUrl、TermsUrl、CopyrightLiner） |
+| 其他参数 | 同名的区块参数直接传入（AppName、HomeUrl、LogoUrl、LogoAlt、ActiveItem、ActionLabel、ActionUrl、FooterTitle、FooterDescription、ContactUrl、FeedbackUrl、FaqUrl、SitemapUrl、PrivacyUrl、TermsUrl、CopyrightLiner） |
 
 JS 代码：
 ```js
@@ -122,8 +120,6 @@ SGDSLayout.renderHeader($parameters.HeaderId, {
   ActiveItem: $parameters.ActiveItem,
   ActionLabel: $parameters.ActionLabel,
   ActionUrl: $parameters.ActionUrl,
-  ActionVariant: $parameters.ActionVariant,
-  Fluid: $parameters.Fluid,
   onAction: function () { $actions.TriggerActionClick(); }
 });
 

@@ -1,175 +1,65 @@
-# How to reuse the SGDS blocks in ODC
+# How to build a screen with the SGDS library
 
-> **Changed:** for buttons, links, form fields, tables, cards and other parts that ODC already has, use the native widget now, not the block. See [Native widgets](NATIVE-WIDGETS.md). The page frame and the other 12 blocks listed there still work as described below.
+For anyone building screens in ODC Studio with the **SGDS Web Components** library.
 
-For anyone building screens in ODC Studio with the **SGDS Web Components** library. It shows how the portal Home screen was built, then how to use the same blocks on your own screens.
+**On this page:** [The three rules](#1-the-three-rules) · [Set up an app](#2-set-up-an-app-once-per-app) · [The page frame](#3-the-page-frame) · [Recipes](#4-recipes) · [Side by side](#5-place-things-side-by-side) · [Problems](#6-when-something-looks-wrong) · [Update the library](#7-update-the-library-safely) · [Icon names](#8-icon-names)
 
-- Every block with all its inputs: [block catalogue](../blocks/CATALOGUE.md)
-- What each component looks like: download [this preview page](../component-mapping/SGDS_ODC_preview.html) and open it in a browser
+> **What was checked.** The classes were compared in a browser with the real SGDS 3.34.0 components. The steps for adding and updating a library follow the OutSystems documentation. The recipes have not been tried step by step in Studio, so labels may differ slightly.
 
-**On this page:** [The idea](#1-the-idea-in-one-minute) · [Set up an app](#2-set-up-an-app-once-per-app) · [How Home is built](#3-how-home-is-built) · [Make a new page](#4-make-a-new-portal-page) · [Recipes](#5-recipes) · [Page widths](#6-place-blocks-side-by-side) · [Which block to use](#7-which-block-to-use) · [Problems](#8-when-something-looks-wrong) · [Update the library](#9-update-the-library-safely) · [Icon names](#10-icon-names)
+## 1. The three rules
 
-> **What was checked.** Section 3 was read from the published Home screen and its app model, on library 0.4.0. Input names were checked against the catalogue. The steps for adding and updating a library follow the OutSystems documentation. The other ODC Studio steps, and the recipes marked _not on Home_, have not been tried in Studio, so labels may differ slightly.
+1. **If ODC has the widget, use it.** The theme gives it the SGDS look. For a button, use ODC's Button and set its Style Classes to `sgds-btn-primary`.
+2. **If ODC doesn't have it, use an SGDS block.** There are 13, for example the page frame with the government masthead and footer.
+3. **Colours and sizes are classes from the theme**, never block inputs or widget properties.
 
-## 1. The idea in one minute
+[Native widgets](NATIVE-WIDGETS.md) lists which widget and class to use for each SGDS component. The [block catalogue](../blocks/CATALOGUE.md) lists the 13 blocks and their inputs.
 
-1. A block is a ready-made SGDS component, such as `SGDS_Card`. You **drag it in and fill in its inputs**. You write no HTML, CSS or JavaScript.
-2. **Inputs** carry text and data into the block. **Events**, such as `OnClick`, tell your screen what the person did.
-3. Some blocks have **placeholders**, where you drop your own widgets. `SGDS_Card` has Content, Menu and Footer.
-4. You arrange blocks with ordinary Containers and SGDS **Style Classes**.
-5. **Blocks look empty in ODC Studio.** Publish and open the app in a browser to see them.
-
-An input you leave empty uses the default in the catalogue.
-
-Text inputs need quotes: `"My requests"`. Yes/no inputs take `True` or `False`.
+Blocks look empty in ODC Studio. Publish and open the app in a browser to see them. Text inputs need quotes: `"My requests"`.
 
 ## 2. Set up an app (once per app)
 
-"My first SGDS app" already has this. For another app:
-
-1. Open **Add shared elements** from the top toolbar, or press **Ctrl+Q**. Older versions of ODC Studio call it _Add public elements_.
+1. Open **Add shared elements** (Ctrl+Q).
 2. Find **SGDS Web Components**. Select the `SGDS` theme, the blocks you need, and the structures and client actions they use, then click **Add**.
 3. Set your app theme's **Base Theme** to `SGDS`.
 
-## 3. How Home is built
+## 3. The page frame
 
-Home has two parts. The screen `PortalHome` holds the frame. The app's own block `PortalHomeContent` holds everything in the middle.
+Use `SGDS_SidebarLayout` for internal tools and `SGDS_Layout` for pages without a side menu. Put your page into the **MainContent** placeholder.
 
-```text
-PortalHome (screen)
-└─ SGDS_SidebarLayout                          header, side menu, footer
-   └─ MainContent placeholder
-      └─ PortalHomeContent (block in the app)
-         ├─ Heading 1 "Home", intro paragraph
-         ├─ Heading 2 "Start something new"
-         ├─ Container  sgds-grid               3 × SGDS_Card
-         ├─ Heading 2 "Your products at a glance"
-         ├─ Container  sgds-grid               4 × SGDS_Card
-         ├─ Heading 2 "Your tasks"
-         ├─ Container  sgds:mb-layout-md       SGDS_Table
-         ├─ Heading 2 "Updates"
-         └─ Bulleted list
-```
-
-So Home uses only **three SGDS blocks**: `SGDS_SidebarLayout`, `SGDS_Card` and `SGDS_Table`. To copy a card or the table, open **`PortalHomeContent`**, not the screen.
-
-### The frame: `SGDS_SidebarLayout`
-
-| Input | Value on Home |
+| Input | Example |
 |---|---|
-| AppName | `"IT portal"` |
-| HomeUrl | `"PortalHome#home"` |
-| MenuItems | `MenuItemList` (links in the header) |
-| SidebarItems | `SidebarItemList` (side menu) |
-| ActiveSidebarItem | `"home"` |
-| SidebarLabel | `"Portal navigation"` |
-| MenuLabel | `"Portal menu"` |
-| ProfileName | `"Tan Ah Kow"` (sample person) |
-| ProfileText | `"Product owner, Grants Division"` |
-| ProfileItems | `ProfileItemList` |
-| ContactUrl, FaqUrl | `"PortalHome#help"` |
-| FeedbackUrl, PrivacyUrl | `"PortalHome#feedback"`, `"PortalHome#privacy"` |
-| TermsUrl, SitemapUrl | `"PortalHome#terms-of-use"`, `"PortalHome#sitemap"` |
-| IsFooterHidden | `False` |
+| AppName, HomeUrl | `"IT portal"`, `"PortalHome"` |
+| MenuItems | Links in the header: a list of `SGDS_MenuItem` |
+| SidebarItems | Side menu: a list of `SGDS_Item` |
+| ActiveSidebarItem | The Value of this page's entry, for example `"requests"` |
+| ProfileName, ProfileText, ProfileItems | The signed-in person and their menu |
 
-The three lists are local variables on the screen: `MenuItemList` (list of `SGDS_MenuItem`), `ProfileItemList` and `SidebarItemList` (lists of `SGDS_Item`). The screen's **OnInitialize** action fills them:
-
-1. One **JSON Deserialize** node for each list. Its JSON is the text below, and its data type is the list, for example `SGDS_Item List`.
-2. One **Assign** at the end, for example `SidebarItemList = JSONDeserializeSidebar.Data`.
-
-```json
-[
-  {"Group":"","Label":"Home","Value":"home","Icon":"house","Url":"PortalHome#home","Description":""},
-  {"Group":"Governance","Label":"Approvals","Value":"approvals","Icon":"shield-tick","Url":"PortalHome#approvals","Description":"3"}
-]
-```
-
-In an ODC expression, put this text inside quotes and write every `"` in it twice.
-
-No events are set on the frame. Every entry navigates with its Url. Some of the side menu entries:
-
-| Group | Label | Value | Icon | Url | Description |
-|---|---|---|---|---|---|
-| | Home | home | house | PortalHome#home | |
-| Requests | New request | new | file-plus | PortalHome#new | |
-| Requests | My requests | requests | in-box | PortalHome#requests | |
-| Governance | Approvals | approvals | shield-tick | PortalHome#approvals | 3 |
+Side menu entries:
 
 - Entries with the same **Group** sit under one heading.
 - **Description** is the small count badge.
 - **Value** is the entry's unique name. `ActiveSidebarItem` must match it exactly to highlight the page.
+- **Url** is a screen name, such as `"MyRequests"`.
 
-The `PortalHome#…` addresses are stand-ins that stay on Home. Change each one to the real screen name, such as `"MyRequests"`, once that screen exists.
+**Tip:** put the frame and its lists into one block of your own with an input `ActivePage` and one placeholder. Every page then shares the same menu.
 
-### "Start something new": three link cards
+## 4. Recipes
 
-Each card is in a Container with `sgds-col-4 sgds-col-sm-8 sgds-col-lg-4`. The first card:
-
-| Input | Value |
+| I need | How |
 |---|---|
-| Type | `"basic"` |
-| Icon | `"file-plus"` |
-| Title | `"Request a new product"` |
-| Description | `"Tell us about a business need. We help you choose Agile, low-code or AI, and form a team."` |
-| LinkLabel | `"Start a request"` |
-| Url | `"PortalHome#new"` |
-| IsStretchedLink | `True` |
-
-`IsStretchedLink = True` makes the **whole card** the link, and SGDS then hides the LinkLabel text. Set it to `False` if you want the link text to show.
-
-### "Your products at a glance": four number cards
-
-The same block with different inputs. Each card is in a Container with `sgds-col-2 sgds-col-sm-4 sgds-col-lg-3`.
-
-| Input | Value |
-|---|---|
-| Type | `"basic"` |
-| Icon | `"rocket"` |
-| Subtitle | `"In delivery"` (small label above the number; SGDS shows it in capitals) |
-| Title | `"12"` |
-| Description | `"3 more than last quarter"` |
-| IsTinted | `True` (grey background) |
-| HasNoBorder | `True` |
-
-### "Your tasks": `SGDS_Table`
-
-| Input | Value |
-|---|---|
-| Columns | `Columns` (a list of `SGDS_Column`) |
-| RowsJSON | `TasksJson` (the rows as JSON text) |
-| HasHeaderBackground | `True` |
-
-| Key | Label | Type | UrlKey | ToneKey | IsSolid |
-|---|---|---|---|---|---|
-| Task | Task | link | Url | | |
-| Product | Product | text | | | |
-| Due | Due | text | | | |
-| Status | Status | badge | | Tone | True |
-
-Each row has the attributes `Task`, `Url`, `Product`, `Due`, `Status` and `Tone`. **Key** says which attribute a column shows. **UrlKey** and **ToneKey** say which attributes hold the link and the badge colour (`warning`, `primary` or `neutral` here).
-
-`PortalHomeContent` has three local variables: `Columns` (list of `SGDS_Column`), `Tasks` (list of `PortalTask`, a structure in the app with those six Text attributes) and `TasksJson` (Text). Its **OnInitialize** action fills them in this order:
-
-1. JSON Deserialize the column text, then assign it to `Columns`.
-2. JSON Deserialize the sample rows, then assign them to `Tasks`.
-3. **JSON Serialize** `Tasks`, then assign `TasksJson = JSONSerializeTasks.JSON`.
-
-The column text, ready to adapt:
-
-```json
-[
-  {"Key":"Task","Label":"Task","Type":"link","UrlKey":"Url"},
-  {"Key":"Product","Label":"Product","Type":"text"},
-  {"Key":"Due","Label":"Due","Type":"text"},
-  {"Key":"Status","Label":"Status","Type":"badge","ToneKey":"Tone","IsSolid":true}
-]
-```
-
-**All of Home's data is sample text.** To show real data, replace steps 2 and 3 with the table recipe in [section 5](#5-recipes).
+| Button that runs an action | **Button**, Style Classes `sgds-btn-primary`. Use one primary button per page |
+| Button that opens a page | **Link**, with the same classes |
+| Button with an icon | Put `SGDS_Icon` in the Button, before the text |
+| Icon-only button | **Button**, `sgds-btn-ghost sgds-btn-icon`, with an `SGDS_Icon` inside and an `aria-label` attribute |
+| Form | **Form** with ODC's own inputs, and `Form.Valid`. Call `SGDS_ValidateForm` too only if the form has an `SGDS_Field` |
+| Table | **Table**, Style Classes `table sgds-header-bg`, bound to the aggregate |
+| Status in a table | **Tag**, ExtendedClass `"sgds-tag-success"`. For a tone that comes from data: `"sgds-tag-" + Tone` |
+| Card | **Card**. Inside: `SGDS_Icon`, then text with `sgds-card-title` and `sgds-card-text` |
+| Labels with values | `SGDS_DescriptionList`, in a Container with `sgds-description-list-bordered` |
 
 ### Headings and text
 
-There is no SGDS block for these. Home uses the **HTML Element** widget. Set its Tag, and add an attribute named `class` with these values:
+Use the **HTML Element** widget. Set its Tag, and add an attribute named `class` with these values:
 
 | Element | Tag | `class` |
 |---|---|---|
@@ -178,86 +68,16 @@ There is no SGDS block for these. Home uses the **HTML Element** widget. Set its
 | Section heading | `h2` | `sgds:text-heading-md sgds:font-semibold sgds:text-heading-default sgds:mb-component-md` |
 | Bulleted list | `ul` | `sgds:list-disc sgds:pl-layout-sm sgds:text-body-md sgds:text-body-default sgds:flex sgds:flex-col sgds:gap-component-sm` |
 
-## 4. Make a new portal page
+## 5. Place things side by side
 
-1. Create an empty screen, for example `MyRequests`.
-2. Copy `SGDS_SidebarLayout` from `PortalHome` and paste it in. Remove `PortalHomeContent` from the copy.
-3. Recreate the variables `MenuItemList`, `SidebarItemList` and `ProfileItemList`, and copy the logic from `PortalHome`'s OnInitialize action that fills them.
-4. Set `ActiveSidebarItem` to this page's Value, for example `"requests"`.
-5. Put your content into **MainContent**: a heading first, then blocks from the recipes below.
-6. On every page, change the matching side menu entry's Url to `"MyRequests"`.
-7. Publish and check the page in a browser, also at phone width.
-
-**Tip for many pages** _(not on Home)_: put `SGDS_SidebarLayout` and its three lists into one block of your own, such as `PortalFrame`, with an input `ActivePage` and one placeholder. Every page then shares the same menu, and step 6 is one change instead of many.
-
-## 5. Recipes
-
-### Card with fixed text
-
-Drag in `SGDS_Card`, then set Icon `"house"`, Title `"My requests"`, Description `"See what you have submitted"`, LinkLabel `"View"` and Url `"MyRequests"`.
-
-A card has no click event. To run your own action, drop an `SGDS_Button` into the card's **Footer**.
-
-### One card per database record _(not on Home)_
-
-1. Right-click the screen and choose **Fetch Data from Database**. Add your entity, for example `Request`. You get an aggregate such as `GetRequests`.
-2. Drag in a **List** and set its **Source** to `GetRequests.List`.
-3. Put a Container inside the List, and `SGDS_Card` inside that.
-4. Set the inputs from the current record:
-
-| Input | Value |
-|---|---|
-| Title | `GetRequests.List.Current.Request.Title` |
-| Description | `GetRequests.List.Current.Request.Description` |
-| LinkLabel | `"View"` |
-| Url | `"RequestDetail?RequestId=" + GetRequests.List.Current.Request.Id` |
-
-To show the cards side by side, put `sgds-grid` in the List's Style Classes and the column classes on the Container inside it.
-
-### Table from the database _(not on Home)_
-
-1. Create a local variable `Columns` (list of `SGDS_Column`) and `RowsJson` (Text).
-2. Fill `Columns` in OnInitialize. For aggregate data the Key has a dot: `Request.Title`.
-3. In the aggregate's **OnAfterFetch** action, add **JSON Serialize** with `GetRequests.List`, and assign its JSON output to `RowsJson`.
-4. Set the block's `Columns` and `RowsJSON`.
-
-If the JSON Serialize node offers it, turn on serializing default values. Otherwise zeros and False show as blank cells. For sorting, pages or row menus, use `SGDS_DataTable` in the same way.
-
-### Button _(not on Home)_
-
-- **Open a page:** set Label and Url.
-- **Run an action:** set Label, leave Url empty, and handle **OnClick**.
-
-`Variant` is `"primary"`, `"outline"`, `"ghost"` or `"danger"`. Use one primary button per page.
-
-### Form _(not on Home)_
-
-1. Put the fields in a Container named `FormArea`. Each field is an `SGDS_Field`, and `Type` decides which control it is.
-2. Set `Value` to your variable. In **OnChange**, assign the event's `Value` back to that variable.
-3. Values are always Text. Convert them with `TextToInteger`, `TextToDate` and so on.
-4. On submit, call `SGDS_ValidateForm` with `FormArea.Id`. Save only when `IsValid` is True. ODC's own `Form.Valid` does not see these fields.
-5. After saving, call `SGDS_ShowToast` with Variant `"success"`.
-
-| Field | Main inputs |
-|---|---|
-| Text | Type `"text"`, Label, IsRequired |
-| Choice | Type `"select"`, Label, Options (list of `SGDS_Item` with Label and Value) |
-| Date | Type `"date"`, Label, Min, Max. The value looks like `2027-01-31` |
-
-### Dialog _(not on Home)_
-
-Create a Boolean variable `ShowDialog` and set the block's `IsOpen` to it. Set it to True to open the dialog. In **OnClose**, set it back to False, otherwise the dialog will not open a second time.
-
-## 6. Place blocks side by side
-
-Put `sgds-grid` on an outer Container, and column classes on a Container **directly inside it** around each block.
+Put `sgds-grid` on an outer Container, and column classes on a Container **directly inside it** around each item.
 
 ```text
 Container   sgds-grid sgds:mb-layout-md
   Container   sgds-col-4 sgds-col-sm-8 sgds-col-lg-4
-    SGDS_Card
+    Card
   Container   sgds-col-4 sgds-col-sm-8 sgds-col-lg-4
-    SGDS_Card
+    Card
 ```
 
 The row has 4 columns on phones, 8 from 512px (`sm`) and 12 from 1024px (`lg`). The number in the class is how many columns the item takes.
@@ -273,57 +93,19 @@ The row has 4 columns on phones, 8 from 512px (`sm`) and 12 from 1024px (`lg`). 
 
 For space below a section, Home uses `sgds:mb-layout-md`. All classes are in [`utility-class-list.txt`](../dist/utility-class-list.txt).
 
-## 7. Which block to use
-
-All 37 blocks. The [catalogue](../blocks/CATALOGUE.md) has the inputs of each.
-
-| I need | Block |
-|---|---|
-| Page frame with a side menu | `SGDS_SidebarLayout` |
-| Page frame without a side menu | `SGDS_Layout` |
-| Any form field | `SGDS_Field` |
-| Button, or button with only an icon | `SGDS_Button`, `SGDS_IconButton` |
-| Text link | `SGDS_Link` |
-| Button that opens a menu, or a three-dot menu | `SGDS_Dropdown`, `SGDS_OverflowMenu` |
-| Card or number tile | `SGDS_Card` |
-| Short table | `SGDS_Table` |
-| Table with sorting, pages or row menus | `SGDS_DataTable` |
-| Page numbers for a list | `SGDS_Pagination` |
-| Label and value summary | `SGDS_DescriptionList` |
-| List with icons | `SGDS_IconList` |
-| Status label or coloured dot | `SGDS_Badge`, `SGDS_StatusDot` |
-| Icon | `SGDS_Icon` |
-| Person's picture or initials | `SGDS_Avatar`, `SGDS_AvatarGroup` |
-| Line between sections | `SGDS_Divider` |
-| Message in the page, or for the whole service | `SGDS_Alert`, `SGDS_SystemBanner` |
-| Message that disappears | Client action `SGDS_ShowToast` |
-| Dialog, or side panel | `SGDS_Modal`, `SGDS_Drawer` |
-| Hint on hover | `SGDS_Tooltip` |
-| Loading or progress | `SGDS_Spinner`, `SGDS_Skeleton`, `SGDS_ProgressBar` |
-| Steps in a long form | `SGDS_Stepper` |
-| Tabs | `SGDS_Tabs` |
-| Text that opens and closes | `SGDS_Accordion`, `SGDS_AccordionItem` |
-| Path to this page | `SGDS_Breadcrumb` |
-| Links within a section or a long page | `SGDS_Sidenav`, `SGDS_Subnav`, `SGDS_TableOfContents` |
-| Side menu on its own | `SGDS_Sidebar` |
-
-## 8. When something looks wrong
+## 6. When something looks wrong
 
 | What you see | What to do |
 |---|---|
 | Block is empty in ODC Studio | This is normal. Publish and look in the browser |
-| Block is empty in the browser | Check that the app theme's Base Theme is `SGDS` and that the block's inputs are filled |
-| Icon is missing | The name is wrong. Copy one from [section 10](#10-icon-names) |
-| Error after pasting a block | It uses a variable from the old screen. Point the input at your own data |
-| Table has headers but no rows | `RowsJSON` is empty. Run JSON Serialize **after** the data is fetched |
-| Table cells are blank | Key must match the attribute name exactly, including capitals and dots |
-| Card link text is missing | `IsStretchedLink` is True, so the whole card is the link |
-| "This application does not contain a default entry" | The link went to the app's root address, and this app has no default screen. In your own links outside the blocks, write the screen name too: `MyRequests#section`, not `#section`. Links inside the blocks handle this themselves |
+| Widget has no SGDS look | Check that the app theme's Base Theme is `SGDS`, and check the class name's spelling |
+| Icon is missing | The name is wrong. Copy one from [section 8](#8-icon-names) |
+| A look class on a Container does nothing | It must be on the Container around the block, or further out |
+| "This application does not contain a default entry" | The link went to the app's root address. Write the screen name too: `MyRequests#section`, not `#section`. Links inside the blocks handle this themselves |
 | Side menu does not highlight the page | `ActiveSidebarItem` must equal the entry's Value |
-| Cards are not side by side | The column Container must be directly inside the `sgds-grid` Container |
-| Page reloads when a block link is clicked | This is how block links work. For in-app navigation, use `SGDS_Button` with OnClick |
+| Items are not side by side | The column Container must be directly inside the `sgds-grid` Container |
 
-## 9. Update the library safely
+## 7. Update the library safely
 
 Both mistakes below have already happened in this project.
 
@@ -334,9 +116,9 @@ Both mistakes below have already happened in this project.
 5. Open the app. ODC Studio offers the library update; review and accept it, then publish the app.
 6. Check one page that uses the blocks in a browser.
 
-Do not change a block just for one screen, because every app that uses it would change too. Use its inputs and placeholders, or wrap it in a block of your own.
+Do not change a block just for one screen, because every app that uses it would change too. Use a class, or wrap it in a block of your own.
 
-## 10. Icon names
+## 8. Icon names
 
 <details>
 <summary>All 222 icon names in SGDS 3.34.0</summary>
