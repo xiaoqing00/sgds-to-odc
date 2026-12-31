@@ -162,6 +162,12 @@
     sidebar: {
       block: "SGDS_Sidebar", tag: "sgds-sidebar", summary: "Main side menu for internal tools and dashboards; can shrink to icons.",
       params: [L("Items", "SGDS_Item", "Label, Icon, Url and Value (unique name). Items with the same Group sit under one heading. Description = badge text, for example 3"), T("ActiveItem", "", "Value of this page", "active"), T("Title", "", "Text at the top of the menu"), B("IsCollapsed", false, "Show icons only", "collapsed"), T("AriaLabel", "Sidebar navigation", "Name of the menu for screen readers", "ariaLabel")],
+      setup: function (n) {
+        if (n.sgdsMenuReady) return;
+        n.sgdsMenuReady = true;
+        // On small screens it covers the page, so close it once an item is chosen.
+        n.addEventListener("sgds-select", function () { if (global.innerWidth < 768) n.collapsed = true; });
+      },
       children: function (c) {
         var item = function (it) {
           var badge = text(pick(it, "Description"));

@@ -3,7 +3,7 @@
 Three rules:
 
 1. **If ODC has the widget, use it.** The `SGDS` theme gives it the SGDS look.
-2. **If ODC doesn't have it, use an SGDS block.** There are 13.
+2. **If ODC doesn't have it, use an SGDS block.** There are 14.
 3. **Colours and sizes are classes from the theme**, not block inputs or widget properties.
 
 Put the classes in the widget's **Style Classes**. OutSystems UI patterns such as Tag have an **ExtendedClass** input instead. The app needs no CSS of its own. Its screens must use the `SGDS` theme, or a theme based on it.
@@ -56,11 +56,11 @@ Example: `sgds-btn-outline sgds-btn-sm`. ODC's own `btn` classes still get the S
 | SGDS_Divider | **Separator** | |
 | `SGDS_ShowToast` (client action) | **Message** node or **Notification** | |
 
-## Keep the block (13)
+## Use the block (14)
 
 | Block | Why |
 |---|---|
-| SGDS_Layout, SGDS_SidebarLayout | Government masthead, app header and footer |
+| SGDS_Masthead, SGDS_Mainnav, SGDS_Footer | Government masthead, app header and footer. See [page layout](PAGE-LAYOUT.md) |
 | SGDS_Sidebar, SGDS_Sidenav | SGDS side menu with groups, icons and counts |
 | SGDS_SystemBanner | Service-wide banner |
 | SGDS_Icon | The SGDS icon set isn't in ODC's Icon widget |
@@ -82,8 +82,9 @@ Put the class on the **Container around the block**. On a Container further out,
 | SGDS_DescriptionList | `sgds-description-list-bordered`, `sgds-description-list-stacked` |
 | SGDS_AvatarGroup | `sgds-avatar-group-plain` for no outline |
 | SGDS_Sidenav | `sgds-sidenav-sticky`, on the column that holds it |
-| SGDS_Layout, SGDS_SystemBanner | `sgds-full-width` |
-| SGDS_Layout, SGDS_SidebarLayout | `sgds-header-action-outline` for an outline header button |
+| SGDS_Masthead, SGDS_Mainnav, SGDS_SystemBanner | `sgds-full-width` |
+| SGDS_Masthead, SGDS_Mainnav, SGDS_Footer | `sgds-sidebar-page` on the outer Container of a page with a side menu: full-width header, light footer |
+| SGDS_Mainnav | `sgds-header-action-outline` for an outline header button |
 
 ## Where the native widget still differs from SGDS
 

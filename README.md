@@ -8,13 +8,15 @@ It follows three rules:
 2. **If ODC doesn't have it, there is a block.** For example the government masthead and footer.
 3. **Colours and sizes live in the theme**, as classes. No block has an input for them.
 
-**Building a screen?** Read [how to build a screen](docs/REUSE-GUIDE.md) and [which widget and class to use](docs/NATIVE-WIDGETS.md). **Updating from library 0.5?** See [old to new](docs/LIBRARY-0.6-CHANGES.md).
+**Building a screen?** Read [how to build a screen](docs/REUSE-GUIDE.md), [which widget and class to use](docs/NATIVE-WIDGETS.md), and [how to build the page layout](docs/PAGE-LAYOUT.md). **Updating from library 0.5?** See [old to new](docs/LIBRARY-0.6-CHANGES.md).
 
 ## What you get
 
 - **A theme** with the SGDS tokens, grid, `sgds:` utility classes, and the SGDS look for ODC's own widgets.
-- **13 blocks** for what ODC doesn't have: two page layouts, side menus, icon, icon list, description list, status dot, avatar group, system banner, spinner, skeleton, and a field for one-time codes and quantities.
-- **3 client actions:** validate and reset those fields, and switch night mode.
+- **14 blocks** for what ODC doesn't have: masthead, main navigation, footer, side menus, icon, icon list, description list, status dot, avatar group, system banner, spinner, skeleton, and a field for one-time codes and quantities.
+- **4 client actions:** validate and reset those fields, open the side menu, and switch night mode.
+
+Two older page layout blocks, `SGDS_Layout` and `SGDS_SidebarLayout`, stay until no app uses them.
 
 [`blocks/CATALOGUE.md`](blocks/CATALOGUE.md) lists every block with its parameters, events, widget tree and the JavaScript to paste. `dist/block-specs.json` holds the same for tools such as Mentor. The blocks use only Containers and Placeholders, never a custom HTML tag.
 

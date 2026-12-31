@@ -1,15 +1,19 @@
 /*!
  * SGDS Layout helper for OutSystems ODC
- * Renders <sgds-masthead>, <sgds-mainnav> and <sgds-footer> into empty
- * Containers of the SGDS_Layout block, from the block's input parameters.
+ * Renders <sgds-masthead>, <sgds-mainnav> and <sgds-footer> into the empty
+ * Containers of their blocks, from the blocks' input parameters.
  *
  * Why JS: sgds-mainnav / sgds-footer need their items as DIRECT children
  * (slots). ODC Placeholders / Lists can add wrapper <div>s, which breaks
- * slotting, so the shell is built here and the page body stays in normal
- * ODC Placeholders.
+ * slotting, so they are built here.
+ *
+ * SGDS_Masthead, SGDS_Mainnav and SGDS_Footer each use one function. An app
+ * puts them together in its own layout: see docs/PAGE-LAYOUT.md.
+ * renderHeader, renderSkipLink and renderSidebar serve the older SGDS_Layout
+ * and SGDS_SidebarLayout, and go when those go.
  *
  * Requires sgds-web-components.umd.min.js to be loaded first.
- * Exposes: window.SGDSLayout.{url, renderHeader, renderFooter, renderSkipLink, renderSidebar, wireSkipLink, setNightMode}
+ * Exposes: window.SGDSLayout.{url, renderMasthead, renderMainnav, destroyMainnav, renderFooter, toggleSidebar, setNightMode, renderHeader, renderSkipLink, renderSidebar, wireSkipLink}
  */
 (function (global) {
   "use strict";
@@ -122,10 +126,7 @@
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
    */
-  function renderHeader(hostId, config) {
-    var c = config || {};
-    if (unchanged(hostId, c)) return document.getElementById(hostId).querySelector("sgds-mainnav");
-    var h = host(hostId);
+  function mainnav(c, h) {
     var items = parse(c.MenuItems);
     var base = c.BaseUrl || appBase();
     var home = url(c.HomeUrl, base) || base;
@@ -172,10 +173,47 @@
       nav.appendChild(el("div", { slot: "end" }, [btn]));
     }
     if (c.ProfileName || c.ProfileText) nav.appendChild(profile(c, h, base));
-
-    h.appendChild(el("sgds-masthead", { fluid: !!c.IsSidebar }));
-    h.appendChild(nav);
     return nav;
+  }
+
+  function renderMainnav(hostId, config) {
+    var c = config || {};
+    if (unchanged(hostId, c)) return document.getElementById(hostId).firstChild;
+    var h = host(hostId);
+    return h.appendChild(mainnav(c, h));
+  }
+
+  // On small screens the open menu stops the page from scrolling. SGDS does not
+  // undo that when the menu is removed, for example by opening another screen.
+  function destroyMainnav(hostId) {
+    var h = document.getElementById(hostId);
+    if (h && h.firstChild && h.firstChild.expanded) document.body.style.removeProperty("overflow");
+  }
+
+  function renderHeader(hostId, config) {
+    var c = config || {};
+    if (unchanged(hostId, c)) return document.getElementById(hostId).querySelector("sgds-mainnav");
+    var h = host(hostId);
+    h.appendChild(el("sgds-masthead", { fluid: !!c.IsSidebar }));
+    return h.appendChild(mainnav(c, h));
+  }
+
+  // The masthead is the first thing on a page, so it also brings the skip link.
+  // It goes to the page's Container with the attribute role = "main".
+  function renderMasthead(hostId) {
+    var h = document.getElementById(hostId);
+    if (h && h.lastChild) return h.lastChild;
+    h = host(hostId);
+    var a = el("a", { class: "sgds-layout__skip", href: "#", text: "Skip to main content" });
+    a.addEventListener("click", function (e) {
+      e.preventDefault(); // ODC pages have a <base>, so "#" would leave the screen
+      var m = document.querySelector("[role=main], main");
+      if (!m) return;
+      m.setAttribute("tabindex", "-1");
+      m.focus();
+    });
+    h.appendChild(a);
+    return h.appendChild(el("sgds-masthead"));
   }
 
   /**
@@ -184,7 +222,8 @@
    *   Links: [{Column, Label, Url}]   (JSON text or array; grouped by Column),
    *   ContactUrl, FeedbackUrl, FaqUrl, SitemapUrl, PrivacyUrl, TermsUrl,
    *   CopyrightLiner,
-   *   IsSidebar: true for the light footer SGDS uses beside a side menu,
+   *   IsSidebar: true for the light footer SGDS uses beside a side menu; also
+   *     when the footer is inside a Container with the class sgds-sidebar-page,
    *   IsHidden: true for no footer,
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
@@ -195,9 +234,10 @@
     var h = host(hostId);
     if (String(c.IsHidden).toLowerCase() === "true") return null;
     var base = c.BaseUrl || appBase();
+    var beside = c.IsSidebar || !!h.closest(".sgds-sidebar-page");
     var footer = el("sgds-footer", {
-      tone: c.IsSidebar ? "neutral" : "",
-      layout: c.IsSidebar ? "sidebar" : "",
+      tone: beside ? "neutral" : "",
+      layout: beside ? "sidebar" : "",
       copyrightliner: c.CopyrightLiner || "Government of Singapore",
       contacthref: url(c.ContactUrl, base) || url("#"),
       feedbackhref: url(c.FeedbackUrl, base) || url("#"),
@@ -253,11 +293,6 @@
   function renderSidebar(hostId, buttonHostId, config) {
     var c = config || {};
     var bar = global.SGDSBlocks.render(hostId, "sidebar", { Items: c.Items, ActiveItem: c.ActiveItem, AriaLabel: c.AriaLabel }, { Select: c.onSelect });
-    if (bar.sgdsMenuReady !== true) {
-      bar.sgdsMenuReady = true;
-      // As an overlay it covers the page, so close it once an item is chosen.
-      bar.addEventListener("sgds-select", function () { if (global.innerWidth < 768) bar.collapsed = true; });
-    }
     if (!unchanged(buttonHostId, { MenuLabel: c.MenuLabel })) {
       // SGDS closes the menu on every click outside it, except on elements
       // with data-sidebar-toggler.
@@ -273,6 +308,21 @@
     return bar;
   }
 
+  // Opens or closes the side menu, from any button on the page. On small screens
+  // SGDS also closes the menu on that same click, so go by how it was before.
+  var clicked = null;
+  document.addEventListener("click", function () {
+    var bar = document.querySelector("sgds-sidebar");
+    clicked = bar && { bar: bar, collapsed: bar.collapsed };
+    setTimeout(function () { clicked = null; }, 300);
+  }, true);
+  function toggleSidebar() {
+    var bar = document.querySelector("sgds-sidebar");
+    if (!bar) return;
+    var was = clicked && clicked.bar === bar ? clicked.collapsed : bar.collapsed;
+    setTimeout(function () { bar.collapsed = !was; }, 0);
+  }
+
   function setNightMode(on) {
     document.documentElement.classList.toggle("sgds-night-theme", !!on);
     try { localStorage.setItem("sgds-night", on ? "1" : "0"); } catch (e) {}
@@ -280,5 +330,5 @@
   // restore preference as early as possible
   try { if (localStorage.getItem("sgds-night") === "1") document.documentElement.classList.add("sgds-night-theme"); } catch (e) {}
 
-  global.SGDSLayout = { url: url, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, renderSidebar: renderSidebar, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
+  global.SGDSLayout = { url: url, renderMasthead: renderMasthead, renderMainnav: renderMainnav, destroyMainnav: destroyMainnav, toggleSidebar: toggleSidebar, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, renderSidebar: renderSidebar, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
 })(window);
