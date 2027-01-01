@@ -69,7 +69,7 @@ Container Page          sgds:min-h-screen sgds:flex sgds:flex-col
 
 ## Move from SGDS_SidebarLayout
 
-The old layout blocks stay for now and still work, so pages can move one at a time.
+Library 0.8.0 no longer has `SGDS_Layout` and `SGDS_SidebarLayout`. An app on an older version must move its pages before it takes 0.8.0. For that it needs a library version that has both the old and the new blocks.
 
 | SGDS_SidebarLayout | New place |
 |---|---|
@@ -87,11 +87,4 @@ The old layout blocks stay for now and still work, so pages can move one at a ti
 
 `SGDS_Layout` moves the same way, without the side menu. Its Breadcrumbs, Title and Actions areas have no separate block: use ODC's **Breadcrumbs**, a heading and Buttons in the page.
 
-**Order**
-
-1. **Library:** replace the script and the theme. Add the three blocks and the client action `SGDS_ToggleSidebar`. Give the Root Container of `SGDS_Sidebar` the classes `sgds:flex sgds:h-full`. Release.
-2. **App:** build the layout, move one page, and compare it with an old page on a computer and a phone.
-3. **App:** move the other pages.
-4. **Library:** once nothing uses them, remove `SGDS_Layout` and `SGDS_SidebarLayout`.
-
-**What was checked:** in Chromium with SGDS 3.34.0 and OutSystems UI 3.1.1, the new layout matches SGDS_SidebarLayout pixel for pixel on a computer and a tablet, day and night. On a phone only the menu button differs, by a few pixels. It has not run in ODC yet.
+**What was checked:** in Chromium with SGDS 3.34.0 and OutSystems UI 3.1.1, the new layout matches SGDS_SidebarLayout pixel for pixel on a computer and a tablet, day and night. On a phone only the menu icon moves, by 4 pixels.

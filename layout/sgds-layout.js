@@ -9,11 +9,9 @@
  *
  * SGDS_Masthead, SGDS_Mainnav and SGDS_Footer each use one function. An app
  * puts them together in its own layout: see docs/PAGE-LAYOUT.md.
- * renderHeader, renderSkipLink and renderSidebar serve the older SGDS_Layout
- * and SGDS_SidebarLayout, and go when those go.
  *
  * Requires sgds-web-components.umd.min.js to be loaded first.
- * Exposes: window.SGDSLayout.{url, renderMasthead, renderMainnav, destroyMainnav, renderFooter, toggleSidebar, setNightMode, renderHeader, renderSkipLink, renderSidebar, wireSkipLink}
+ * Exposes: window.SGDSLayout.{url, renderMasthead, renderMainnav, destroyMainnav, renderFooter, toggleSidebar, setNightMode}
  */
 (function (global) {
   "use strict";
@@ -140,7 +138,7 @@
       brand = el("a", { slot: "brand", href: home, class: "sgds-layout__brand", text: c.AppName || "App" });
     }
 
-    var nav = el("sgds-mainnav", { brandhref: home, fluid: !!c.IsSidebar }, [brand]);
+    var nav = el("sgds-mainnav", { brandhref: home }, [brand]);
 
     // group items, keep original order
     var groups = {};
@@ -190,14 +188,6 @@
     if (h && h.firstChild && h.firstChild.expanded) document.body.style.removeProperty("overflow");
   }
 
-  function renderHeader(hostId, config) {
-    var c = config || {};
-    if (unchanged(hostId, c)) return document.getElementById(hostId).querySelector("sgds-mainnav");
-    var h = host(hostId);
-    h.appendChild(el("sgds-masthead", { fluid: !!c.IsSidebar }));
-    return h.appendChild(mainnav(c, h));
-  }
-
   // The masthead is the first thing on a page, so it also brings the skip link.
   // It goes to the page's Container with the attribute role = "main".
   function renderMasthead(hostId) {
@@ -222,19 +212,17 @@
    *   Links: [{Column, Label, Url}]   (JSON text or array; grouped by Column),
    *   ContactUrl, FeedbackUrl, FaqUrl, SitemapUrl, PrivacyUrl, TermsUrl,
    *   CopyrightLiner,
-   *   IsSidebar: true for the light footer SGDS uses beside a side menu; also
-   *     when the footer is inside a Container with the class sgds-sidebar-page,
-   *   IsHidden: true for no footer,
    *   BaseUrl: optional root for bare screen names (default "/<AppName>/")
    * }
+   * Inside a Container with the class sgds-sidebar-page it takes the light look
+   * that SGDS uses beside a side menu.
    */
   function renderFooter(hostId, config) {
     var c = config || {};
     if (unchanged(hostId, c)) return document.getElementById(hostId).firstChild;
     var h = host(hostId);
-    if (String(c.IsHidden).toLowerCase() === "true") return null;
     var base = c.BaseUrl || appBase();
-    var beside = c.IsSidebar || !!h.closest(".sgds-sidebar-page");
+    var beside = !!h.closest(".sgds-sidebar-page");
     var footer = el("sgds-footer", {
       tone: beside ? "neutral" : "",
       layout: beside ? "sidebar" : "",
@@ -262,52 +250,6 @@
     return footer;
   }
 
-  // ODC generates widget ids, so wire the skip link at runtime. Safe to call
-  // on every render: the listener is added only once per link.
-  function wireSkipLink(linkId, mainId) {
-    var a = document.getElementById(linkId);
-    if (!a || !document.getElementById(mainId)) return;
-    a.setAttribute("href", "#" + mainId);
-    if (a.getAttribute("data-sgds-skip") === mainId) return;
-    a.setAttribute("data-sgds-skip", mainId);
-    a.addEventListener("click", function (e) {
-      var m = document.getElementById(mainId);
-      if (!m) return;
-      e.preventDefault();
-      m.setAttribute("tabindex", "-1");
-      m.focus();
-    });
-  }
-
-  // Creates the skip link too, for blocks built only from Containers.
-  function renderSkipLink(hostId, mainId) {
-    var a = el("a", { id: hostId + "-link", class: "sgds-layout__skip", href: "#", text: "Skip to main content" });
-    host(hostId).appendChild(a);
-    wireSkipLink(a.id, mainId);
-  }
-
-  /**
-   * Side menu beside the page, and the button that opens it on small screens.
-   * config = { Items, ActiveItem, AriaLabel, MenuLabel, onSelect: function(value) }
-   */
-  function renderSidebar(hostId, buttonHostId, config) {
-    var c = config || {};
-    var bar = global.SGDSBlocks.render(hostId, "sidebar", { Items: c.Items, ActiveItem: c.ActiveItem, AriaLabel: c.AriaLabel }, { Select: c.onSelect });
-    if (!unchanged(buttonHostId, { MenuLabel: c.MenuLabel })) {
-      // SGDS closes the menu on every click outside it, except on elements
-      // with data-sidebar-toggler.
-      var label = c.MenuLabel || "Menu";
-      var btn = el("sgds-button", { variant: "ghost", "data-sidebar-toggler": "true" }, [el("sgds-icon", { slot: "leftIcon", name: "menu", "data-sidebar-toggler": "true" })]);
-      btn.appendChild(document.createTextNode(label));
-      btn.addEventListener("click", function () {
-        var n = document.getElementById(hostId);
-        if (n && n.firstChild) n.firstChild.toggleCollapsed();
-      });
-      host(buttonHostId).appendChild(btn);
-    }
-    return bar;
-  }
-
   // Opens or closes the side menu, from any button on the page. On small screens
   // SGDS also closes the menu on that same click, so go by how it was before.
   var clicked = null;
@@ -330,5 +272,5 @@
   // restore preference as early as possible
   try { if (localStorage.getItem("sgds-night") === "1") document.documentElement.classList.add("sgds-night-theme"); } catch (e) {}
 
-  global.SGDSLayout = { url: url, renderMasthead: renderMasthead, renderMainnav: renderMainnav, destroyMainnav: destroyMainnav, toggleSidebar: toggleSidebar, renderHeader: renderHeader, renderFooter: renderFooter, renderSkipLink: renderSkipLink, renderSidebar: renderSidebar, wireSkipLink: wireSkipLink, setNightMode: setNightMode };
+  global.SGDSLayout = { url: url, renderMasthead: renderMasthead, renderMainnav: renderMainnav, destroyMainnav: destroyMainnav, toggleSidebar: toggleSidebar, renderFooter: renderFooter, setNightMode: setNightMode };
 })(window);

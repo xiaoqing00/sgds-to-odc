@@ -1,6 +1,8 @@
 # Library changes to follow the three rules: old to new
 
-The current app is on an earlier library version and keeps working until it is updated. Removing blocks and inputs breaks any screen that still uses them, so change the app and the library update together.
+> This describes the step from 0.5 to 0.6. In 0.8.0, `SGDS_Layout` and `SGDS_SidebarLayout` were removed too: see [page layout](PAGE-LAYOUT.md#move-from-sgds_sidebarlayout).
+
+Removing blocks and inputs breaks any screen that still uses them, so change the app and the library update together.
 
 ## Files
 
