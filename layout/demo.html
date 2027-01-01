@@ -1,58 +1,46 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SGDS_Layout demo</title>
-<link rel="stylesheet" href="../dist/sgds-odc.css"><link rel="stylesheet" href="sgds-layout.css">
-<script src="../dist/sgds-web-components.umd.min.js"></script><script src="sgds-layout.js"></script>
+<title>Page layout demo</title>
+<link rel="stylesheet" href="../dist/sgds-odc.css">
+<script src="../dist/sgds-web-components.umd.min.js"></script><script src="../dist/sgds-odc.js"></script>
 </head><body>
-<!-- ===== Same widget tree as the SGDS_Layout block in ODC ===== -->
-<div class="sgds-layout">
-  <a class="sgds-layout__skip" id="SkipLink" href="#">Skip to main content</a>
-  <header class="sgds-layout__header" id="HeaderHost"></header>
-  <main class="sgds-layout__main" id="MainContent" tabindex="-1">
-    <div class="sgds-container">
-      <div class="sgds-layout__breadcrumbs"><!-- Placeholder: Breadcrumbs -->
-        <sgds-breadcrumb><sgds-breadcrumb-item><a href="#">Home</a></sgds-breadcrumb-item><sgds-breadcrumb-item><a href="#">Grants</a></sgds-breadcrumb-item><sgds-breadcrumb-item active><a href="#">Apply</a></sgds-breadcrumb-item></sgds-breadcrumb>
+<!-- The page with a side menu from docs/PAGE-LAYOUT.md. Each data-block is the Root Container of that block. -->
+<div class="sgds-sidebar-page sgds:h-screen sgds:flex sgds:flex-col sgds:overflow-hidden">
+  <div class="sgds:flex-none" role="banner">
+    <div id="Masthead" data-block="SGDS_Masthead"></div>
+    <div id="Mainnav" data-block="SGDS_Mainnav"></div>
+  </div>
+  <div class="sgds:flex-none sgds:md:hidden sgds:border-b sgds:border-default sgds:px-component-sm sgds:py-component-xs">
+    <button class="sgds-btn-ghost" id="MenuButton" type="button"><span class="sgds:inline-flex sgds-icon-lg" id="MenuIcon" data-block="SGDS_Icon"></span><span>Portal menu</span></button>
+  </div>
+  <div class="sgds:relative sgds:flex sgds:flex-row sgds:flex-1 sgds:overflow-hidden">
+    <div class="sgds:flex-none sgds:flex"><div class="sgds:flex sgds:h-full" id="Sidebar" data-block="SGDS_Sidebar"></div></div>
+    <div class="sgds:flex sgds:flex-col sgds:flex-1 sgds:min-w-0 sgds:overflow-y-auto">
+      <div class="sgds-container-sidebar sgds:py-layout-md sgds:flex-1" role="main">
+        <h1 class="sgds:text-heading-xl sgds:font-bold sgds:text-heading-default sgds:mb-component-sm">My requests</h1>
+        <p class="sgds:text-body-md sgds:text-body-default sgds:mb-layout-sm">Only this part changes from page to page.</p>
+        <button class="sgds-btn-primary" type="button">New request</button>
+        <button class="sgds-btn-outline" id="Night" type="button">Night colours</button>
       </div>
-      <div class="sgds-layout__title-row">
-        <div class="sgds-layout__title"><h1>Apply for a grant</h1></div><!-- Placeholder: Title -->
-        <div class="sgds-layout__actions"><button class="sgds-btn-outline">Save draft</button><button class="sgds-btn-primary">Submit</button></div><!-- Placeholder: Actions -->
-      </div>
-      <div class="sgds-layout__content"><!-- Placeholder: MainContent -->
-        <div class="sgds-grid">
-          <div class="sgds-col-4 sgds-col-lg-8">
-            <div class="sgds:flex sgds:flex-col sgds:gap-form-xl sgds:p-component-lg sgds:bg-surface-raised sgds:rounded-lg sgds:shadow-1">
-              <sgds-input label="Full name" hinttext="As shown in NRIC"></sgds-input>
-              <sgds-input label="Email" type="email"></sgds-input>
-              <sgds-textarea label="Purpose"></sgds-textarea>
-            </div>
-          </div>
-          <div class="sgds-col-4 sgds-col-lg-4">
-            <sgds-alert show variant="info" title="Before you start">Have your company UEN ready.</sgds-alert>
-            <button id="night" class="sgds:mt-md">Toggle night mode</button>
-          </div>
-        </div>
-      </div>
+      <div id="Footer" data-block="SGDS_Footer"></div>
     </div>
-  </main>
-  <footer class="sgds-layout__footer" id="FooterHost"></footer>
+  </div>
 </div>
 <script>
-  // == what the block's OnReady / OnParametersChanged JS nodes do ==
-  SGDSLayout.renderHeader("HeaderHost", {
-    AppName: "GrantPortal", HomeUrl: "#",
-    MenuItems: JSON.stringify([
-      {Label:"Home",Url:"#home",Group:""},{Label:"Apply",Url:"#apply",Group:""},
-      {Label:"My applications",Url:"#mine",Group:""},
-      {Label:"Eligibility",Url:"#elig",Group:"Resources"},{Label:"FAQ",Url:"#faq",Group:"Resources"}]),
-    ActiveItem: "Apply", ActionLabel: "Log in", ActionUrl: "#login"
+  // What each block's Render action does
+  SGDSLayout.renderMasthead("Masthead");
+  SGDSLayout.renderMainnav("Mainnav", {
+    AppName: "IT portal", HomeUrl: "#home",
+    MenuItems: [{ Label: "Guides", Url: "#guides", Group: "" }, { Label: "Help", Url: "#help", Group: "" }],
+    ProfileName: "Tan Ah Kow", ProfileText: "Product owner",
+    ProfileItems: [{ Label: "Settings", Url: "#settings" }, { Label: "Sign out", Url: "", Value: "signout" }]
   });
-  SGDSLayout.renderFooter("FooterHost", {
-    Title: "GrantPortal", Description: "One place to apply for and track government grants.",
-    Links: JSON.stringify([{Column:"Grants",Label:"All grants",Url:"#"},{Column:"Grants",Label:"Eligibility",Url:"#"},
-      {Column:"Help",Label:"FAQ",Url:"#"},{Column:"Help",Label:"Contact",Url:"#"}]),
-    ContactUrl:"#", FeedbackUrl:"#", PrivacyUrl:"#", TermsUrl:"#"
+  SGDSBlocks.render("MenuIcon", "icon", { Icon: "menu" });
+  SGDSBlocks.render("Sidebar", "sidebar", {
+    ActiveItem: "requests", AriaLabel: "Portal navigation",
+    Items: [{ Label: "Home", Value: "home", Icon: "house", Url: "#home" }, { Label: "My requests", Value: "requests", Icon: "in-box", Group: "Requests", Url: "#requests" }, { Label: "Approvals", Value: "approvals", Icon: "shield-tick", Group: "Requests", Description: "3", Url: "#approvals" }]
   });
-  SGDSLayout.wireSkipLink("SkipLink", "MainContent");
-  document.getElementById("night").onclick = () =>
-    SGDSLayout.setNightMode(!document.documentElement.classList.contains("sgds-night-theme"));
+  SGDSLayout.renderFooter("Footer", { Title: "IT portal", Description: "Requests and approvals in one place.", Links: [] });
+  document.getElementById("MenuButton").onclick = () => SGDSLayout.toggleSidebar();
+  document.getElementById("Night").onclick = () => SGDSLayout.setNightMode(!document.documentElement.classList.contains("sgds-night-theme"));
 </script>
 </body></html>

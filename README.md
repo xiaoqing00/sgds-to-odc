@@ -8,7 +8,7 @@ It follows three rules:
 2. **If ODC doesn't have it, there is a block.** For example the government masthead and footer.
 3. **Colours and sizes live in the theme**, as classes. No block has an input for them.
 
-**Building a screen?** Read [how to build a screen](docs/REUSE-GUIDE.md), [which widget and class to use](docs/NATIVE-WIDGETS.md), and [how to build the page layout](docs/PAGE-LAYOUT.md). **Updating from library 0.5?** See [old to new](docs/LIBRARY-0.6-CHANGES.md).
+**Building a screen?** Read [how to build a screen](docs/REUSE-GUIDE.md), [which widget and class to use](docs/NATIVE-WIDGETS.md), and [how to build the page layout](docs/PAGE-LAYOUT.md). **Updating an app from an older library?** See [0.5 to 0.6](docs/LIBRARY-0.6-CHANGES.md) and [the page layout move in 0.8](docs/PAGE-LAYOUT.md#move-from-sgds_sidebarlayout).
 
 ## What you get
 
@@ -16,7 +16,7 @@ It follows three rules:
 - **14 blocks** for what ODC doesn't have: masthead, main navigation, footer, side menus, icon, icon list, description list, status dot, avatar group, system banner, spinner, skeleton, and a field for one-time codes and quantities.
 - **4 client actions:** validate and reset those fields, open the side menu, and switch night mode.
 
-Two older page layout blocks, `SGDS_Layout` and `SGDS_SidebarLayout`, stay until no app uses them.
+**Library in ODC: 0.8.0.** It has these blocks and actions. Its script and theme were made just before the code of the two old page layouts was removed here, so they are slightly larger than the files in `dist/`. That leftover code does nothing, and it goes the next time the library gets a new script and theme.
 
 [`blocks/CATALOGUE.md`](blocks/CATALOGUE.md) lists every block with its parameters, events, widget tree and the JavaScript to paste. `dist/block-specs.json` holds the same for tools such as Mentor. The blocks use only Containers and Placeholders, never a custom HTML tag.
 
